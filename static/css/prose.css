@@ -1,0 +1,74 @@
+@layer prose {
+  .prose {
+    max-width: 43rem;
+    color: var(--muted-strong);
+  }
+
+  .prose > * + * {
+    margin-top: 1.35em;
+  }
+
+  .prose p,
+  .prose li {
+    line-height: 1.72;
+  }
+
+  .prose h2,
+  .prose h3 {
+    margin-top: 2.7em;
+    color: var(--fg-strong);
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3vw, 3.25rem);
+    line-height: 1.05;
+  }
+
+  .prose h3 {
+    font-size: clamp(1.45rem, 2vw, 2.15rem);
+  }
+
+  .prose a {
+    color: var(--fg);
+  }
+
+  .prose ul,
+  .prose ol {
+    padding-left: 1.2em;
+  }
+
+  .prose blockquote {
+    margin-inline: 0;
+    padding-left: var(--space-md);
+    border-left: 1px solid var(--line-strong);
+    color: var(--fg);
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+  }
+
+  .prose code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+  }
+
+  .prose--article {
+    color: var(--fg);
+    font-family: var(--font-display);
+    font-size: clamp(1.15rem, 1.35vw, 1.38rem);
+  }
+
+  .prose--article p {
+    line-height: 1.72;
+  }
+
+  .prose--article h2 {
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--line);
+  }
+
+  .prose--article h2 + p::first-letter {
+    float: left;
+    margin: 0.08em 0.14em 0 0;
+    color: var(--fg-strong);
+    font-size: 3.25em;
+    line-height: 0.82;
+  }
+}

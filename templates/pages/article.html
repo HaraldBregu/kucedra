@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+{% block page %}
+  <main
+    id="page-shell"
+    class="page-shell page-shell--article"
+    data-page-kind="article"
+    data-page-route="{{ page.route }}"
+    data-page-title="{{ page.title }} — {{ site.name }}"
+    data-page-description="{{ page.description }}"
+    data-page-canonical="{{ canonical }}"
+  >
+    <article id="page-content" class="journal-article shell" tabindex="-1">
+      <header>
+        <a class="eyebrow back-link" href="{{ url_for('/journal/') }}">← Journal / {{ page.index }}</a>
+        <div class="article-meta">
+          <time datetime="{{ page.date }}">{{ page.date|replace('-', '.') }}</time>
+          <span>{{ page.category }}</span>
+          <span>{{ page.read_time }}</span>
+        </div>
+        <h1 data-reveal>{{ page.title }}</h1>
+        <p class="article-dek" data-reveal>{{ page.dek }}</p>
+      </header>
+      <div class="article-layout">
+        <aside aria-label="Article information">
+          <span>{{ page.index }}</span>
+          <span>Asteron research journal</span>
+        </aside>
+        <div class="prose prose--article">{{ page.content|safe }}</div>
+      </div>
+      <footer class="article-footer">
+        <p>End of record / {{ page.index }}</p>
+        <a class="text-link" href="{{ url_for('/journal/') }}">Return to journal <span aria-hidden="true">→</span></a>
+      </footer>
+    </article>
+    {% include "partials/footer.html" %}
+  </main>
+{% endblock %}

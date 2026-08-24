@@ -1,0 +1,22 @@
+name: Asteron
+legal_name: Asteron Systems
+tagline: Infrastructure for systems beyond immediate reach.
+description: Asteron develops dependable computing, communications, and coordination infrastructure for autonomous machines operating in difficult environments.
+default_site_url: https://asteron.systems
+language: en
+locale: en_US
+contact_email: field@asteron.systems
+founded: 2021
+locations:
+  - Turin
+  - Helsinki
+  - Mojave
+navigation:
+  - label: Research
+    path: /research/
+  - label: Company
+    path: /company/
+  - label: Journal
+    path: /journal/
+  - label: Contact
+    path: /contact/

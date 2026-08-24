@@ -1,0 +1,38 @@
+{% extends "layout.html" %}
+{% block page %}
+  <main
+    id="page-shell"
+    class="page-shell page-shell--journal"
+    data-page-kind="journal"
+    data-page-route="{{ page.route }}"
+    data-page-title="{{ page.title }} — {{ site.name }}"
+    data-page-description="{{ page.description }}"
+    data-page-canonical="{{ canonical }}"
+  >
+    <article id="page-content" tabindex="-1">
+      <header class="page-intro shell">
+        <p class="eyebrow" data-reveal>{{ page.label }}</p>
+        <h1 data-reveal>{{ page.heading }}</h1>
+        <p class="lede" data-reveal>{{ page.lede }}</p>
+      </header>
+      <section class="journal-archive shell" aria-labelledby="archive-title">
+        <div class="archive-heading">
+          <h2 id="archive-title" class="eyebrow">Complete index</h2>
+          <p>{{ journal|length }} records / descending chronology</p>
+        </div>
+        <div class="journal-index journal-index--archive">
+          {% for article in journal %}
+            <a class="journal-row" href="{{ url_for(article.route) }}">
+              <time datetime="{{ article.date }}">{{ article.date|replace('-', '.') }}</time>
+              <h3>{{ article.title }}</h3>
+              <span>{{ article.category }}</span>
+              <span>{{ article.read_time }}</span>
+              <i aria-hidden="true">↗</i>
+            </a>
+          {% endfor %}
+        </div>
+      </section>
+    </article>
+    {% include "partials/footer.html" %}
+  </main>
+{% endblock %}

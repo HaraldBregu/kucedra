@@ -1,0 +1,91 @@
+{% extends "layout.html" %}
+{% block page %}
+  <main
+    id="page-shell"
+    class="page-shell page-shell--company"
+    data-page-kind="company"
+    data-page-route="{{ page.route }}"
+    data-page-title="{{ page.title }} — {{ site.name }}"
+    data-page-description="{{ page.description }}"
+    data-page-canonical="{{ canonical }}"
+  >
+    <article id="page-content" tabindex="-1">
+      <header class="page-intro shell">
+        <p class="eyebrow" data-reveal>{{ page.label }}</p>
+        <h1 data-reveal>{{ page.heading }}</h1>
+        <p class="lede" data-reveal>{{ page.lede }}</p>
+      </header>
+
+      <section class="company-mission shell content-section" aria-labelledby="mission-title">
+        <p class="section-index">01 / Mission</p>
+        <div>
+          <h2 id="mission-title" data-reveal>Extend the distance at which complex systems can be trusted.</h2>
+          <div class="prose">{{ page.content|safe }}</div>
+        </div>
+      </section>
+
+      <section class="company-principles shell content-section" aria-labelledby="principles-title">
+        <header>
+          <p class="section-index">02 / Principles</p>
+          <h2 id="principles-title">Operating constraints.</h2>
+        </header>
+        <ol>
+          {% for principle in page.principles %}
+            <li data-reveal>
+              <span>{{ principle.number }}</span>
+              <h3>{{ principle.title }}</h3>
+              <p>{{ principle.text }}</p>
+            </li>
+          {% endfor %}
+        </ol>
+      </section>
+
+      <section class="company-fields shell content-section" aria-labelledby="fields-title">
+        <p class="section-index">03 / Fields of work</p>
+        <div>
+          <h2 id="fields-title" data-reveal>From protocol to physical behavior.</h2>
+          <ul>
+            {% for field in page.fields %}<li>{{ field }}</li>{% endfor %}
+          </ul>
+        </div>
+      </section>
+
+      <section class="company-method shell content-section" aria-labelledby="method-title">
+        <p class="section-index">04 / How we operate</p>
+        <div>
+          <h2 id="method-title" data-reveal>Programs, not handoffs.</h2>
+          <div class="method-grid">
+            <p>Teams are formed around a system question and stay with it from mathematical model through operational evaluation.</p>
+            <p>We work with organizations responsible for long-lived physical infrastructure. Programs begin with shared failure criteria and end with transfer, documentation, and field evidence.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="company-locations shell content-section" aria-labelledby="locations-title">
+        <header>
+          <p class="section-index">05 / Selected locations</p>
+          <h2 id="locations-title">Work follows the environment.</h2>
+        </header>
+        <div class="location-list">
+          {% for location in page.locations %}
+            <div>
+              <h3>{{ location.city }}</h3>
+              <p>{{ location.role }}</p>
+              <span>{{ location.coordinate }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="company-careers shell content-section" aria-labelledby="careers-title">
+        <p class="section-index">06 / Careers</p>
+        <div>
+          <h2 id="careers-title" data-reveal>Patient engineering. Direct responsibility.</h2>
+          <p>We are interested in engineers and researchers who can move between theory, implementation, and evidence. Current needs change with our field programs; considered introductions are always read.</p>
+          <a class="text-link" href="mailto:work@asteron.systems?subject=Asteron%20introduction">Introduce yourself <span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+    </article>
+    {% include "partials/footer.html" %}
+  </main>
+{% endblock %}

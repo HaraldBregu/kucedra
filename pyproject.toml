@@ -1,0 +1,13 @@
+[project]
+name = "asteron-site"
+version = "1.0.0"
+description = "Static editorial site for Asteron"
+requires-python = ">=3.11"
+dependencies = [
+  "markdown>=3.7,<4",
+  "minijinja>=2.6,<3",
+  "pyyaml>=6.0.2,<7",
+]
+
+[tool.uv]
+package = false

@@ -1,0 +1,126 @@
+{% extends "layout.html" %}
+{% block page %}
+  <main
+    id="page-shell"
+    class="page-shell page-shell--home"
+    data-page-kind="home"
+    data-page-route="/"
+    data-page-title="{{ page.title }}"
+    data-page-description="{{ page.description }}"
+    data-page-canonical="{{ canonical }}"
+  >
+    <section id="page-content" class="home-hero" aria-labelledby="hero-title" tabindex="-1">
+      <div class="signal-stage" aria-hidden="true">
+        <div class="signal-fallback"></div>
+        <canvas class="signal-canvas" data-signal-canvas></canvas>
+        <div class="signal-vignette"></div>
+      </div>
+      <div class="hero-copy shell">
+        <p class="eyebrow hero-kicker" data-reveal>{{ page.hero_kicker }}</p>
+        <h1 id="hero-title" data-reveal>
+          <span>{{ page.hero_line_one }}</span>
+          <em>{{ page.hero_line_two }}</em>
+        </h1>
+        <p class="hero-description" data-reveal>{{ page.hero_description }}</p>
+      </div>
+      <a class="scroll-cue" href="#home-manifest" aria-label="Continue to Asteron's research overview">
+        <span>Continue</span><i aria-hidden="true"></i>
+      </a>
+      <p class="signal-readout" aria-hidden="true">
+        <span>FIELD 44.83 N</span><span data-quality-readout>ADAPTIVE</span><span>ΔT +00:00</span>
+      </p>
+    </section>
+
+    <section id="home-manifest" class="home-manifest shell section-space" aria-labelledby="manifest-title">
+      <p class="section-index">00 / Premise</p>
+      <div>
+        <h2 id="manifest-title" data-reveal>{{ page.statement }}</h2>
+        <div class="manifest-meta">
+          <div class="manifest-summary">{{ page.content|safe }}</div>
+          <p class="mono-note">Established 2021<br>Independent / privately held</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-research shell section-space" aria-labelledby="research-title">
+      <header class="section-heading">
+        <p class="section-index">01 / Research program</p>
+        <h2 id="research-title">Four connected fields.</h2>
+      </header>
+      <ol class="research-list">
+        {% for area in research.areas %}
+          <li data-reveal>
+            <span class="research-id">{{ area.id }}</span>
+            <div>
+              <h3>{{ area.title }}</h3>
+              <p>{{ area.description }}</p>
+            </div>
+            <a href="{{ url_for('/research/') }}#{{ area.id|lower }}" aria-label="Read about {{ area.title }}">Examine <span>↗</span></a>
+          </li>
+        {% endfor %}
+      </ol>
+    </section>
+
+    <section class="systems-band section-space" aria-labelledby="systems-title">
+      <div class="shell systems-grid">
+        <div class="systems-figure" aria-hidden="true">
+          <svg viewBox="0 0 620 620" role="presentation">
+            <g class="orbit-lines">
+              <ellipse cx="310" cy="310" rx="265" ry="96" transform="rotate(-18 310 310)"></ellipse>
+              <ellipse cx="310" cy="310" rx="218" ry="218"></ellipse>
+              <ellipse cx="310" cy="310" rx="122" ry="250" transform="rotate(37 310 310)"></ellipse>
+              <path d="M62 392c89-112 191-175 307-188 62-7 125 3 189 30"></path>
+            </g>
+            <g class="orbit-points">
+              <circle cx="83" cy="365" r="4"></circle><circle cx="304" cy="92" r="4"></circle>
+              <circle cx="502" cy="411" r="4"></circle><circle cx="367" cy="515" r="4"></circle>
+            </g>
+          </svg>
+          <span class="figure-label figure-label--a">NODE / LOCAL INTENT</span>
+          <span class="figure-label figure-label--b">LINK / VARIABLE DELAY</span>
+        </div>
+        <div class="systems-copy">
+          <p class="section-index">02 / Systems position</p>
+          <h2 id="systems-title" data-reveal>Autonomy is an infrastructure problem.</h2>
+          <p>A machine does not become dependable through intelligence alone. It needs communication that expresses uncertainty, software that preserves intent through disconnection, and control boundaries that remain visible to people.</p>
+          <a class="text-link" href="{{ url_for('/research/') }}">View the research program <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-journal shell section-space" aria-labelledby="journal-title">
+      <header class="section-heading section-heading--split">
+        <div>
+          <p class="section-index">03 / Recent journal</p>
+          <h2 id="journal-title">Notes from the work.</h2>
+        </div>
+        <a class="text-link" href="{{ url_for('/journal/') }}">Complete index <span aria-hidden="true">→</span></a>
+      </header>
+      <div class="journal-index">
+        {% for article in journal[:3] %}
+          <a class="journal-row" href="{{ url_for(article.route) }}">
+            <time datetime="{{ article.date }}">{{ article.date|replace('-', '.') }}</time>
+            <h3>{{ article.title }}</h3>
+            <span>{{ article.category }}</span>
+            <span>{{ article.read_time }}</span>
+            <i aria-hidden="true">↗</i>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="closing-statement shell section-space" aria-labelledby="closing-title">
+      <p class="section-index">04 / Asteron</p>
+      <div>
+        <h2 id="closing-title" data-reveal>Built close to the physical world.</h2>
+        <p>Research, implementation, and field evaluation remain one continuous practice.</p>
+        <div class="closing-links">
+          <a class="text-link" href="{{ url_for('/company/') }}">How we operate <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="{{ url_for('/contact/') }}">Start a conversation <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    {% include "partials/footer.html" %}
+  </main>
+{% endblock %}

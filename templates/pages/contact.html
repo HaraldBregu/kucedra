@@ -1,0 +1,65 @@
+{% extends "layout.html" %}
+{% block page %}
+  <main
+    id="page-shell"
+    class="page-shell page-shell--contact"
+    data-page-kind="contact"
+    data-page-route="{{ page.route }}"
+    data-page-title="{{ page.title }} — {{ site.name }}"
+    data-page-description="{{ page.description }}"
+    data-page-canonical="{{ canonical }}"
+  >
+    <article id="page-content" tabindex="-1">
+      <header class="page-intro shell">
+        <p class="eyebrow" data-reveal>{{ page.label }}</p>
+        <h1 data-reveal>{{ page.heading }}</h1>
+        <p class="lede" data-reveal>{{ page.lede }}</p>
+      </header>
+      <section class="contact-layout shell" aria-labelledby="contact-form-title">
+        <div class="contact-aside">
+          <p class="section-index">Relevant areas</p>
+          <ul>{% for topic in page.topics %}<li>{{ topic }}</li>{% endfor %}</ul>
+          <div class="prose">{{ page.content|safe }}</div>
+          <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>
+        </div>
+        <form
+          id="contact-form"
+          class="contact-form"
+          action="mailto:{{ site.contact_email }}"
+          method="post"
+          enctype="text/plain"
+          data-contact-form
+          hx-boost="false"
+        >
+          <h2 id="contact-form-title" class="sr-only">Contact Asteron</h2>
+          <div class="form-field">
+            <label for="contact-name">Name</label>
+            <input id="contact-name" name="name" type="text" autocomplete="name" maxlength="120" required>
+            <span class="field-status">Required</span>
+          </div>
+          <div class="form-field">
+            <label for="contact-email">Email</label>
+            <input id="contact-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required>
+            <span class="field-status">Required</span>
+          </div>
+          <div class="form-field">
+            <label for="contact-organization">Organization</label>
+            <input id="contact-organization" name="organization" type="text" autocomplete="organization" maxlength="160">
+            <span class="field-status">Optional</span>
+          </div>
+          <div class="form-field form-field--message">
+            <label for="contact-message">Message</label>
+            <textarea id="contact-message" name="message" rows="6" maxlength="4000" required></textarea>
+            <span class="field-status">Required / 4,000 max</span>
+          </div>
+          <div class="form-actions">
+            <button type="submit">Prepare email <span aria-hidden="true">→</span></button>
+            <p>Your message stays in the browser. Submitting opens your configured email application.</p>
+          </div>
+          <p class="form-feedback" data-form-feedback aria-live="polite"></p>
+        </form>
+      </section>
+    </article>
+    {% include "partials/footer.html" %}
+  </main>
+{% endblock %}

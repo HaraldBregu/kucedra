@@ -1,0 +1,6 @@
+.DS_Store
+.venv/
+.dist-build/
+dist/
+__pycache__/
+*.py[cod]
