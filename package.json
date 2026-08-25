@@ -1,0 +1,24 @@
+{
+  "name": "asteron-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Static editorial site for Asteron",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "node build.js build",
+    "dev": "node build.js serve",
+    "serve": "node build.js serve",
+    "check": "node build.js check",
+    "check:syntax": "node --check build.js && node --check scripts/generate-og.js && node --check static/js/main.js && node --check static/js/navigation.js && node --check static/js/shader.js && node --check static/js/contact.js",
+    "generate:og": "node scripts/generate-og.js",
+    "test": "npm run check:syntax && npm run check && node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "markdown-it": "15.0.0",
+    "nunjucks": "3.2.4",
+    "yaml": "2.9.0"
+  }
+}

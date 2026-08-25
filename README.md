@@ -1,36 +1,36 @@
 # Asteron
 
 Asteron is a handcrafted, static company site for a fictional autonomous-systems
-research organization. It uses Markdown content, MiniJinja templates, modern CSS,
+research organization. It uses Markdown content, Nunjucks templates, modern CSS,
 small vanilla JavaScript modules, HTMX-enhanced navigation, and a native WebGL
 signal field. The complete site remains readable and navigable without JavaScript.
 
 ## Requirements
 
-- [uv](https://docs.astral.sh/uv/) 0.11 or newer
-- Python 3.11 or newer (uv can select an installed compatible interpreter)
+- Node.js 22 or newer
+- npm 10 or newer
 
-No Node build step is required.
+No Python runtime or scripts are used.
 
 ## Local development
 
 Install the locked dependencies and start the rebuilding development server:
 
 ```bash
-uv sync --frozen
-uv run build.py serve
+npm ci
+npm run dev
 ```
 
 Open <http://127.0.0.1:8000>. The server polls `content/`, `templates/`,
 `static/`, and `config/`, then rebuilds when a source file changes. Use a
-different port with `uv run build.py serve --port 8080`.
+different port with `npm run dev -- --port 8080`.
 
 ## Build and validation
 
 ```bash
-uv run build.py build
-uv run build.py check
-uv run python -m unittest discover -s tests
+npm run build
+npm run check
+npm test
 ```
 
 `build` writes the complete deployable site to `dist/`. `check` also validates
@@ -42,14 +42,14 @@ Set `SITE_URL` to produce canonicals and asset paths for another host or a GitHu
 Pages project subpath:
 
 ```bash
-SITE_URL=https://example.github.io/asteron uv run build.py build
+SITE_URL=https://example.github.io/asteron npm run build
 ```
 
 The OpenGraph PNG is checked in. Regenerate it from its dependency-free procedural
 source when the visual changes:
 
 ```bash
-uv run python scripts/generate_og.py
+npm run generate:og
 ```
 
 ## Content and structure
@@ -77,11 +77,11 @@ uv run python scripts/generate_og.py
 │   ├── js/vendor/htmx.min.js
 │   ├── shaders/{signal.vert,signal.frag}.glsl
 │   └── images/
-├── scripts/generate_og.py
-├── tests/test_site.py
-├── build.py
-├── pyproject.toml
-└── uv.lock
+├── scripts/generate-og.js
+├── tests/site.test.js
+├── build.js
+├── package.json
+└── package-lock.json
 ```
 
 Page copy and structured page data live in YAML front matter and Markdown. Add a
@@ -122,7 +122,7 @@ navigating away. Reduced-motion users receive the static CSS field instead.
 3. Push to `main` or run **Deploy Asteron to GitHub Pages** manually from the
    Actions tab.
 
-The workflow installs current supported action majors, uses the uv lockfile,
+The workflow installs current supported action majors, uses the npm lockfile,
 builds with the Pages-provided base URL, validates the output, uploads `dist/`,
 and deploys through GitHub's Pages environment. A failed build or audit prevents
 deployment; the prior Pages release remains available for rollback.
