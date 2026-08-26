@@ -54,42 +54,85 @@ float starLayer(vec3 direction, float scale, float threshold, float seedOffset) 
   vec2 cell = floor(grid);
   vec2 local = fract(grid);
   float seed = hash21(cell + seedOffset);
+  float luminosity = pow(hash21(cell + seedOffset + 29.41), 4.2);
   vec2 point = vec2(
     hash21(cell + seedOffset + 3.17),
     hash21(cell + seedOffset + 11.83)
   ) * 0.72 + 0.14;
   float distanceToStar = length(local - point);
-  float size = mix(0.009, 0.036, pow(seed, 11.0));
+  float size = mix(0.006, 0.033, luminosity);
   float core = 1.0 - smoothstep(size, size * 2.2, distanceToStar);
-  float pinHalo = (1.0 - smoothstep(size * 2.0, size * 6.5, distanceToStar)) * step(0.995, seed) * 0.2;
-  float twinkle = 0.72 + 0.28 * sin(u_time * (0.7 + seed * 1.8) + seed * TAU);
-  return (core + pinHalo) * step(threshold, seed) * twinkle;
+  float pinHalo = (1.0 - smoothstep(size * 2.0, size * 7.5, distanceToStar));
+  pinHalo *= step(0.92, luminosity) * 0.16;
+  float lowAltitude = 1.0 - smoothstep(0.08, 0.62, direction.y);
+  float twinkleDepth = mix(0.045, 0.24, lowAltitude) * (1.0 - luminosity * 0.34);
+  float twinkle = 1.0 - twinkleDepth * (0.5 + 0.5 * sin(u_time * (0.72 + seed * 1.9) + seed * TAU));
+  float intensity = mix(0.16, 1.0, luminosity);
+  return (core + pinHalo) * step(threshold, seed) * twinkle * intensity;
 }
 
-float stars(vec3 direction) {
-  float field = starLayer(direction, 118.0, 0.936, 2.4) * 0.56;
-  field += starLayer(direction, 204.0, 0.972, 17.9) * 0.38;
-  return field * smoothstep(-0.01, 0.12, direction.y);
+float galacticBand(vec3 direction) {
+  vec3 planeNormal = normalize(vec3(0.56, 0.71, -0.42));
+  float planeDistance = abs(dot(normalize(direction), planeNormal));
+  return exp(-planeDistance * planeDistance * 48.0);
+}
+
+float galacticHaze(vec3 direction, float band) {
+  vec2 uv = sphericalUv(direction) * vec2(13.0, 7.0);
+  float broadDust = noise2D(uv + vec2(3.7, 8.2));
+  float fineDust = noise2D(uv * 2.83 + vec2(12.1, 4.6));
+  float dust = broadDust * 0.68 + fineDust * 0.32;
+  float darkLane = smoothstep(0.48, 0.76, noise2D(uv * vec2(1.7, 0.82) + vec2(1.4, 9.8)));
+  return band * (0.006 + dust * 0.022) * (1.0 - darkLane * 0.48);
+}
+
+float stars(vec3 direction, float band) {
+  float field = starLayer(direction, 104.0, 0.925, 2.4) * 0.5;
+  field += starLayer(direction, 183.0, 0.962, 17.9) * 0.42;
+  field += starLayer(direction, 296.0, 0.982, 41.7) * mix(0.2, 0.62, band);
+  float atmosphericExtinction = smoothstep(0.015, 0.2, direction.y);
+  return field * atmosphericExtinction;
 }
 
 float skyLuminance(vec3 ray, vec3 moonDirection) {
+  ray = normalize(ray);
   float elevation = clamp(ray.y * 1.3 + 0.04, 0.0, 1.0);
   float sky = mix(0.13, 0.018, pow(elevation, 0.48));
 
   vec2 cloudUv = vec2(atan(ray.x, ray.z) * 1.25, ray.y * 3.4);
   cloudUv += vec2(u_time * 0.0035, -u_time * 0.0004);
   float cloudBase = fbm(cloudUv * 1.16 + vec2(2.4, 8.1));
-  float cloud = smoothstep(0.56, 0.82, cloudBase);
+  float cloudDetail = noise2D(cloudUv * 4.7 + vec2(-3.6, 1.4));
+  float cloud = smoothstep(0.53, 0.81, cloudBase * 0.84 + cloudDetail * 0.18);
   cloud *= smoothstep(0.0, 0.32, ray.y);
+  float cirrusNoise = noise2D(cloudUv * vec2(3.2, 0.74) + vec2(u_time * 0.012, 5.3));
+  float cirrus = smoothstep(0.66, 0.91, cirrusNoise) * smoothstep(0.08, 0.42, ray.y);
   sky = mix(sky, 0.045 + elevation * 0.015, cloud * 0.58);
+  sky += cirrus * 0.012;
 
-  sky += stars(ray) * (1.0 - cloud * 0.88);
+  float band = galacticBand(ray);
+  float cloudOcclusion = clamp(cloud * 0.88 + cirrus * 0.4, 0.0, 0.94);
+  sky += galacticHaze(ray, band) * (1.0 - cloudOcclusion * 0.8);
+  sky += stars(ray, band) * (1.0 - cloudOcclusion);
+  sky += exp(-abs(ray.y) * 18.0) * 0.014;
 
   float towardMoon = max(dot(ray, moonDirection), 0.0);
-  float moonDisk = smoothstep(0.99935, 0.99972, towardMoon);
-  float halo = pow(towardMoon, 40.0) * (1.0 - cloud * 0.52);
-  sky += halo * 0.14;
-  sky = mix(sky, 0.94, moonDisk * (0.9 - cloud * 0.3));
+  float halo = (pow(towardMoon, 72.0) * 0.13 + pow(towardMoon, 14.0) * 0.012) * (1.0 - cloud * 0.52);
+  sky += halo;
+
+  vec3 moonRight = normalize(cross(vec3(0.0, 1.0, 0.0), moonDirection));
+  vec3 moonUp = normalize(cross(moonDirection, moonRight));
+  vec2 moonUv = vec2(dot(ray, moonRight), dot(ray, moonUp)) / 0.022;
+  float moonRadius = length(moonUv);
+  float moonDisk = 1.0 - smoothstep(0.96, 1.02, moonRadius);
+  float lunarNoise = noise2D(moonUv * 3.8 + vec2(4.2, 7.1));
+  float craterA = 1.0 - smoothstep(0.12, 0.18, length(moonUv - vec2(-0.26, 0.18)));
+  float craterB = 1.0 - smoothstep(0.09, 0.15, length(moonUv - vec2(0.31, -0.24)));
+  float craterC = 1.0 - smoothstep(0.055, 0.1, length(moonUv - vec2(0.12, 0.38)));
+  float lunarLimb = sqrt(max(0.0, 1.0 - moonRadius * moonRadius));
+  float moonSurface = 0.72 + lunarNoise * 0.12 + lunarLimb * 0.12;
+  moonSurface -= craterA * 0.12 + craterB * 0.09 + craterC * 0.07;
+  sky = mix(sky, clamp(moonSurface, 0.54, 0.94), moonDisk * (0.94 - cloud * 0.26));
   return sky;
 }
 

@@ -93,8 +93,9 @@ sitemap, metadata, and route are generated automatically.
 The homepage renders a full-screen native WebGL shader. Its fragment shader
 builds a displaced night ocean from choppy directional waves, distance-faded
 micro-ripples, crest edges, and pixel-scale moon glints. The moving surface
-reflects a fine twinkling star field beneath slow cloud and horizon haze.
-Pointer input adds camera parallax without moving the interface content.
+reflects magnitude-varied stars, galactic dust, a textured moon, layered cloud,
+and horizon airglow. Pointer input adds camera parallax without moving the
+interface content.
 
 There are three compiled variants: REALTIME (4 wave layers), REFINED (5), and
 CINEMATIC (6). The renderer selects a starting profile from viewport and device

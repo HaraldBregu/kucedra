@@ -551,6 +551,29 @@
     opacity: 0.72;
   }
 
+  .environment-stars::before {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle, #d4d4d4 0 0.025rem, transparent 0.045rem) 0 0 / 5.7rem 4.3rem repeat,
+      radial-gradient(circle, #929292 0 0.02rem, transparent 0.04rem) 1.8rem 2.1rem / 8.9rem 6.7rem repeat,
+      radial-gradient(circle, #eeeeee 0 0.018rem, transparent 0.038rem) 3.2rem 0.7rem / 12.4rem 9.1rem repeat;
+    content: "";
+    opacity: 0.5;
+  }
+
+  .environment-stars::after {
+    position: absolute;
+    top: -72%;
+    bottom: -72%;
+    left: 58%;
+    width: 20%;
+    background: linear-gradient(to right, transparent, rgb(220 220 220 / 0.035) 38%, rgb(235 235 235 / 0.055) 50%, rgb(220 220 220 / 0.025) 64%, transparent);
+    content: "";
+    filter: blur(1.2rem);
+    transform: rotate(27deg);
+  }
+
   .environment-water {
     position: absolute;
     right: -3%;
