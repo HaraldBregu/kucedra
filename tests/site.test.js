@@ -59,6 +59,9 @@ test("homepage is a single Kucedra hero", async () => {
   assert.equal(count(source, /<section\b/gi), 1, "homepage section count");
   assert.match(source, /<section\b[^>]*class=["'][^"']*home-hero/gi);
   assert.match(source, /Kucedra/i);
+  assert.match(source, /environment-creature/);
+  assert.match(source, /sea-hydra\.png/);
+  assert.match(source, /data-creature-texture/);
   assert.doesNotMatch(source, /Asteron/i);
   assert.doesNotMatch(source, /<footer\b/i);
   assert.doesNotMatch(source, /<nav\b/i);

@@ -15,7 +15,21 @@
           <span class="environment-stars"></span>
           <span class="environment-water"></span>
         </div>
-        <canvas class="night-water-canvas" data-night-water-canvas></canvas>
+        <div class="environment-creature">
+          <img
+            src="{{ url_for('/static/images/sea-hydra.png') }}"
+            alt=""
+            width="1536"
+            height="1024"
+            decoding="async"
+            fetchpriority="high"
+          >
+        </div>
+        <canvas
+          class="night-water-canvas"
+          data-night-water-canvas
+          data-creature-texture="{{ url_for('/static/images/sea-hydra.png') }}"
+        ></canvas>
         <div class="environment-vignette"></div>
       </div>
       <div class="hero-header shell">

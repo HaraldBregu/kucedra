@@ -46,7 +46,7 @@ function createProgram(gl, vertexSource, fragmentSource, layers) {
 }
 
 class NightWaterScene {
-  constructor(canvas, vertexSource, fragmentSource) {
+  constructor(canvas, vertexSource, fragmentSource, creatureImage) {
     this.canvas = canvas;
     this.vertexSource = vertexSource;
     this.fragmentSource = fragmentSource;
@@ -74,9 +74,10 @@ class NightWaterScene {
     this.buffer = this.gl.createBuffer();
     this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.buffer);
     this.gl.bufferData(this.gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), this.gl.STATIC_DRAW);
+    this.creatureTexture = this.createCreatureTexture(creatureImage);
     this.program = this.createProgram();
     this.cacheLocations();
-    this.gl.clearColor(0.067, 0.067, 0.067, 1);
+    this.gl.clearColor(0.018, 0.031, 0.029, 1);
 
     this.handleContextLost = this.handleContextLost.bind(this);
     this.handlePointer = this.handlePointer.bind(this);
@@ -90,11 +91,28 @@ class NightWaterScene {
     return createProgram(this.gl, this.vertexSource, this.fragmentSource, profile.layers);
   }
 
+  createCreatureTexture(image) {
+    const texture = this.gl.createTexture();
+    if (!texture) throw new Error("Unable to create the sea hydra texture");
+    this.gl.bindTexture(this.gl.TEXTURE_2D, texture);
+    this.gl.pixelStorei(this.gl.UNPACK_FLIP_Y_WEBGL, true);
+    this.gl.pixelStorei(this.gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_MIN_FILTER, this.gl.LINEAR);
+    this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_MAG_FILTER, this.gl.LINEAR);
+    this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_WRAP_S, this.gl.CLAMP_TO_EDGE);
+    this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_WRAP_T, this.gl.CLAMP_TO_EDGE);
+    this.gl.texImage2D(this.gl.TEXTURE_2D, 0, this.gl.RGBA, this.gl.RGBA, this.gl.UNSIGNED_BYTE, image);
+    this.gl.pixelStorei(this.gl.UNPACK_FLIP_Y_WEBGL, false);
+    this.gl.bindTexture(this.gl.TEXTURE_2D, null);
+    return texture;
+  }
+
   cacheLocations() {
     this.locations = {
       resolution: this.gl.getUniformLocation(this.program, "u_resolution"),
       pointer: this.gl.getUniformLocation(this.program, "u_pointer"),
       time: this.gl.getUniformLocation(this.program, "u_time"),
+      creature: this.gl.getUniformLocation(this.program, "u_creature"),
     };
   }
 
@@ -190,6 +208,9 @@ class NightWaterScene {
     this.pointer[1] += (this.pointerTarget[1] - this.pointer[1]) * 0.018;
 
     this.gl.useProgram(this.program);
+    this.gl.activeTexture(this.gl.TEXTURE0);
+    this.gl.bindTexture(this.gl.TEXTURE_2D, this.creatureTexture);
+    this.gl.uniform1i(this.locations.creature, 0);
     this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.buffer);
     this.gl.enableVertexAttribArray(0);
     this.gl.vertexAttribPointer(0, 2, this.gl.FLOAT, false, 0, 0);
@@ -214,6 +235,7 @@ class NightWaterScene {
     document.removeEventListener("visibilitychange", this.handleVisibility);
     this.canvas.classList.remove("is-ready");
     this.gl.deleteBuffer(this.buffer);
+    this.gl.deleteTexture(this.creatureTexture);
     this.gl.deleteProgram(this.program);
   }
 }
@@ -228,6 +250,17 @@ async function loadShaderSources() {
   return Promise.all(responses.map((response) => response.text()));
 }
 
+function loadCreatureImage(source) {
+  if (!source) return Promise.reject(new Error("The sea hydra texture source is unavailable"));
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.decoding = "async";
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("The sea hydra texture is unavailable"));
+    image.src = source;
+  });
+}
+
 export async function mountNightWater() {
   activeScene?.destroy();
   activeScene = null;
@@ -235,9 +268,13 @@ export async function mountNightWater() {
   if (!canvas || reduceMotion.matches || !window.WebGLRenderingContext) return;
 
   try {
-    const [vertexSource, fragmentSource] = await loadShaderSources();
+    const [shaderSources, creatureImage] = await Promise.all([
+      loadShaderSources(),
+      loadCreatureImage(canvas.dataset.creatureTexture),
+    ]);
+    const [vertexSource, fragmentSource] = shaderSources;
     if (!canvas.isConnected) return;
-    activeScene = new NightWaterScene(canvas, vertexSource, fragmentSource);
+    activeScene = new NightWaterScene(canvas, vertexSource, fragmentSource, creatureImage);
     activeScene.start();
   } catch (error) {
     console.info("Kucedra night water fallback active", error);

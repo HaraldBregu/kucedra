@@ -94,8 +94,12 @@ The homepage renders a full-screen native WebGL shader. Its fragment shader
 builds a displaced night ocean from choppy directional waves, distance-faded
 micro-ripples, crest edges, and pixel-scale moon glints. The moving surface
 reflects magnitude-varied stars, galactic dust, a textured moon, layered cloud,
-and horizon airglow. Pointer input adds camera parallax without moving the
-interface content.
+and horizon airglow. A three-headed engraved sea hydra rises through the water in
+an ink-black, aged-parchment, and oxidized-teal palette shared by the interface,
+live shader, and reduced-motion fallback. The live scene uploads the transparent
+hydra as a WebGL texture and composites its centered, responsive placement in the
+fragment shader. Pointer input adds camera parallax without moving the interface
+content.
 
 There are three compiled variants: REALTIME (4 wave layers), REFINED (5), and
 CINEMATIC (6). The renderer selects a starting profile from viewport and device

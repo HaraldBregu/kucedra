@@ -9,6 +9,7 @@ precision mediump float;
 uniform vec2 u_resolution;
 uniform vec2 u_pointer;
 uniform float u_time;
+uniform sampler2D u_creature;
 
 const float PI = 3.14159265359;
 const float TAU = 6.28318530718;
@@ -190,8 +191,10 @@ void main() {
 
   vec3 moonDirection = normalize(vec3(0.24, 0.34, 0.91));
   float luminance = skyLuminance(ray, moonDirection);
+  float waterMask = 0.0;
 
   if (ray.y < -0.002) {
+    waterMask = 1.0;
     float travel = clamp(-cameraOrigin.y / ray.y, 0.0, 320.0);
     vec3 surfacePosition = cameraOrigin + ray * travel;
     for (int intersection = 0; intersection < 3; intersection++) {
@@ -243,5 +246,34 @@ void main() {
   luminance = 1.0 - exp(-max(luminance, 0.0) * 1.3);
   luminance = pow(luminance, 0.92);
 
-  gl_FragColor = vec4(vec3(luminance), 1.0);
+  vec3 inkBlack = vec3(0.018, 0.031, 0.029);
+  vec3 nightTeal = vec3(0.075, 0.16, 0.15);
+  vec3 deepWaterTeal = vec3(0.025, 0.09, 0.084);
+  vec3 oxidizedTeal = vec3(0.13, 0.36, 0.335);
+  vec3 parchment = vec3(0.91, 0.84, 0.72);
+
+  float midtone = smoothstep(0.015, 0.3, luminance);
+  float highlight = smoothstep(0.24, 0.64, luminance);
+  vec3 skyColor = mix(inkBlack, nightTeal, midtone);
+  skyColor = mix(skyColor, parchment, highlight);
+  vec3 waterColor = mix(deepWaterTeal, oxidizedTeal, midtone);
+  waterColor = mix(waterColor, parchment, highlight * 0.86);
+
+  vec3 sceneColor = mix(skyColor, waterColor, waterMask);
+  vec2 viewportUv = frag / u_resolution;
+  float viewportAspect = u_resolution.x / u_resolution.y;
+  float creatureHeight = mix(0.34, 0.48, smoothstep(0.72, 1.25, viewportAspect));
+  float creatureWidth = creatureHeight * 1.5 / viewportAspect;
+  float creatureBase = 0.335 + sin(u_time * 0.62) * 0.003;
+  vec2 creatureOrigin = vec2(0.5 - creatureWidth * 0.5, creatureBase);
+  vec2 creatureUv = (viewportUv - creatureOrigin) / vec2(creatureWidth, creatureHeight);
+  float creatureBounds = step(0.0, creatureUv.x) * step(creatureUv.x, 1.0);
+  creatureBounds *= step(0.0, creatureUv.y) * step(creatureUv.y, 1.0);
+  vec4 creature = texture2D(u_creature, creatureUv);
+  float creatureWaterline = smoothstep(0.015, 0.1, creatureUv.y);
+  float creatureAlpha = creature.a * creatureBounds * creatureWaterline * 0.96;
+  creature.rgb *= mix(0.88, 1.0, smoothstep(0.15, 0.88, creatureUv.y));
+  sceneColor = mix(sceneColor, creature.rgb, creatureAlpha);
+
+  gl_FragColor = vec4(sceneColor, 1.0);
 }
