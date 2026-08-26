@@ -1,6 +1,6 @@
 ---
 title: Research
-description: Asteron's active research across autonomous infrastructure, resilient networking, machine coordination, and embedded intelligence.
+description: Kucedra's active research across autonomous infrastructure, resilient networking, machine coordination, and embedded intelligence.
 kind: research
 template: pages/research.html
 label: Research index / 2026

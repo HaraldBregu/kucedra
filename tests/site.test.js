@@ -54,6 +54,16 @@ test("each document has semantic and SEO basics", async () => {
   }
 });
 
+test("homepage is a single Kucedra hero", async () => {
+  const source = await fs.readFile(path.join(DIST, "index.html"), "utf8");
+  assert.equal(count(source, /<section\b/gi), 1, "homepage section count");
+  assert.match(source, /<section\b[^>]*class=["'][^"']*home-hero/gi);
+  assert.match(source, /Kucedra/i);
+  assert.doesNotMatch(source, /Asteron/i);
+  assert.doesNotMatch(source, /<footer\b/i);
+  assert.doesNotMatch(source, /<nav\b/i);
+});
+
 test("contact form controls are labelled", async () => {
   const source = await fs.readFile(path.join(DIST, "contact", "index.html"), "utf8");
   const labelTargets = new Set(
@@ -69,7 +79,7 @@ test("contact form controls are labelled", async () => {
 });
 
 test("generated support files exist", async () => {
-  for (const relative of ["sitemap.xml", "robots.txt", "static/images/og-asteron.png", ".nojekyll"]) {
+  for (const relative of ["sitemap.xml", "robots.txt", "static/images/og-kucedra.png", ".nojekyll"]) {
     await assert.doesNotReject(fs.access(path.join(DIST, relative)));
   }
 });
@@ -81,11 +91,11 @@ test("initial transfer budget is bounded", async () => {
     "static/css/prose.css",
     "static/js/main.js",
     "static/js/navigation.js",
-    "static/js/shader.js",
+    "static/js/night-water.js",
     "static/js/contact.js",
     "static/js/vendor/htmx.min.js",
   ];
   let total = 0;
   for (const relative of files) total += (await fs.stat(path.join(DIST, relative))).size;
-  assert.ok(total < 180_000, `uncompressed core payload is ${total} bytes`);
+  assert.ok(total < 600_000, `uncompressed core payload is ${total} bytes`);
 });

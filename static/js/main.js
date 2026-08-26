@@ -1,16 +1,16 @@
 import { mountContactForm } from "./contact.js";
 import { mountNavigation, mountReveals } from "./navigation.js";
-import { mountSignalField } from "./shader.js";
+import { mountNightWater } from "./night-water.js";
 
 document.documentElement.classList.add("has-reveals");
 
 function mountPage() {
   mountReveals();
   mountContactForm();
-  mountSignalField();
+  mountNightWater();
 }
 
 mountNavigation();
 mountPage();
 
-document.addEventListener("asteron:page-ready", mountPage);
+document.addEventListener("kucedra:page-ready", mountPage);

@@ -8,16 +8,20 @@ import { deflateSync } from "node:zlib";
 const WIDTH = 1200;
 const HEIGHT = 630;
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const OUTPUT = path.join(ROOT, "static", "images", "og-asteron.png");
+const OUTPUT = path.join(ROOT, "static", "images", "og-kucedra.png");
 
 const glyphs = {
   A: ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
+  C: ["01111", "10000", "10000", "10000", "10000", "10000", "01111"],
+  D: ["11110", "10001", "10001", "10001", "10001", "10001", "11110"],
   E: ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
+  K: ["10001", "10010", "10100", "11000", "10100", "10010", "10001"],
   N: ["10001", "11001", "11001", "10101", "10011", "10011", "10001"],
   O: ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
   R: ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
   S: ["01111", "10000", "10000", "01110", "00001", "00001", "11110"],
   T: ["11111", "00100", "00100", "00100", "00100", "00100", "00100"],
+  U: ["10001", "10001", "10001", "10001", "10001", "10001", "01110"],
 };
 
 function blend(buffer, x, y, color, alpha) {
@@ -38,7 +42,7 @@ function drawWord(buffer, word, x, y, scale = 3) {
         if (value !== "1") return;
         for (let offsetY = 0; offsetY < scale; offsetY += 1) {
           for (let offsetX = 0; offsetX < scale; offsetX += 1) {
-            blend(buffer, cursor + column * scale + offsetX, y + row * scale + offsetY, [230, 232, 226], 0.94);
+            blend(buffer, cursor + column * scale + offsetX, y + row * scale + offsetY, [230, 230, 230], 0.94);
           }
         }
       });
@@ -61,15 +65,12 @@ function createPixels() {
       const haze = Math.exp(-(dx * dx + dy * dy) * 2);
       const vignette = Math.max(0, 1 - Math.hypot((x - WIDTH / 2) / 830, (y - HEIGHT / 2) / 500));
       const grain = (((x * 73856093) ^ (y * 19349663) ^ 31) & 255) / 255 - 0.5;
-      const base = [
-        8 + 18 * haze + 3 * vignette + grain * 2,
-        10 + 23 * haze + 3 * vignette + grain * 2,
-        10 + 20 * haze + 2 * vignette + grain * 2,
-      ];
+      const base = 9 + 21 * haze + 3 * vignette + grain * 2;
       const index = (y * WIDTH + x) * 3;
-      pixels[index] = Math.max(0, Math.min(255, Math.trunc(base[0])));
-      pixels[index + 1] = Math.max(0, Math.min(255, Math.trunc(base[1])));
-      pixels[index + 2] = Math.max(0, Math.min(255, Math.trunc(base[2])));
+      const channel = Math.max(0, Math.min(255, Math.trunc(base)));
+      pixels[index] = channel;
+      pixels[index + 1] = channel;
+      pixels[index + 2] = channel;
 
       if (x < 560) continue;
       const localX = x - 940;
@@ -78,16 +79,16 @@ function createPixels() {
       const rotatedY = localX * sine + localY * cosine;
       for (const [radiusX, radiusY] of ellipses) {
         const distance = Math.abs(Math.hypot(rotatedX / radiusX, rotatedY / radiusY) - 1);
-        if (distance < 0.0055) blend(pixels, x, y, [151, 164, 145], (0.0055 - distance) * 38);
+        if (distance < 0.0055) blend(pixels, x, y, [154, 154, 154], (0.0055 - distance) * 38);
       }
       const curve = 426 - 0.00042 * (x - 760) ** 2 + 18 * Math.sin((x - 560) * 0.009);
       const distanceToCurve = Math.abs(y - curve);
-      if (distanceToCurve < 1.25) blend(pixels, x, y, [183, 180, 141], (1.25 - distanceToCurve) * 0.22);
+      if (distanceToCurve < 1.25) blend(pixels, x, y, [178, 178, 178], (1.25 - distanceToCurve) * 0.22);
     }
   }
-  drawWord(pixels, "ASTERON", 78, 76, 3);
+  drawWord(pixels, "KUCEDRA", 78, 76, 3);
   for (let tickX = 78; tickX < 456; tickX += 32) {
-    for (let tickY = 548; tickY < 551; tickY += 1) blend(pixels, tickX, tickY, [128, 136, 127], 0.55);
+    for (let tickY = 548; tickY < 551; tickY += 1) blend(pixels, tickX, tickY, [130, 130, 130], 0.55);
   }
   return pixels;
 }
@@ -136,4 +137,4 @@ function encodePng(pixels) {
 
 const output = encodePng(createPixels());
 await fs.writeFile(OUTPUT, output);
-console.log(`Generated static/images/og-asteron.png (${Math.floor(output.length / 1024)} KiB)`);
+console.log(`Generated static/images/og-kucedra.png (${Math.floor(output.length / 1024)} KiB)`);

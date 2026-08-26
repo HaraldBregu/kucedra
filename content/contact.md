@@ -1,6 +1,6 @@
 ---
 title: Contact
-description: Contact Asteron about research partnerships, field programs, and engineering roles.
+description: Contact Kucedra about research partnerships, field programs, and engineering roles.
 kind: contact
 template: pages/contact.html
 label: Contact / Secure first contact available

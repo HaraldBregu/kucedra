@@ -1,11 +1,11 @@
-name: Asteron
-legal_name: Asteron Systems
+name: Kucedra
+legal_name: Kucedra
 tagline: Infrastructure for systems beyond immediate reach.
-description: Asteron develops dependable computing, communications, and coordination infrastructure for autonomous machines operating in difficult environments.
-default_site_url: https://asteron.systems
+description: Kucedra develops dependable computing, communications, and coordination infrastructure for autonomous machines operating in difficult environments.
+default_site_url: https://kucedra.systems
 language: en
 locale: en_US
-contact_email: field@asteron.systems
+contact_email: field@kucedra.systems
 founded: 2021
 locations:
   - Turin

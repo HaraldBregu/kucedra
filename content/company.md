@@ -1,11 +1,11 @@
 ---
 title: Company
-description: Asteron's mission, operating principles, fields of work, locations, and careers.
+description: Kucedra's mission, operating principles, fields of work, locations, and careers.
 kind: company
 template: pages/company.html
-label: Company / Asteron Systems
+label: Company / Kucedra
 heading: Small teams for long-horizon infrastructure.
-lede: Asteron is an independent research and engineering company. We build systems meant to operate quietly, endure imperfect conditions, and remain understandable to the people responsible for them.
+lede: Kucedra is an independent research and engineering company. We build systems meant to operate quietly, endure imperfect conditions, and remain understandable to the people responsible for them.
 principles:
   - number: "01"
     title: Design from failure inward.

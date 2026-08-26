@@ -15,7 +15,7 @@ function safeStorage(method, key, value) {
 
 function scrollKey(url = window.location.href) {
   const parsed = new URL(url, window.location.href);
-  return `asteron-scroll:${parsed.pathname}${parsed.search}`;
+  return `kucedra-scroll:${parsed.pathname}${parsed.search}`;
 }
 
 function saveScrollPosition() {
@@ -40,7 +40,7 @@ function updateDocumentMetadata(shell) {
 
   if (description) description.content = shell.dataset.pageDescription || "";
   if (canonical) canonical.href = shell.dataset.pageCanonical || window.location.href;
-  if (openGraphTitle) openGraphTitle.content = document.title.replace(/ — Asteron$/, "");
+  if (openGraphTitle) openGraphTitle.content = document.title.replace(/ — Kucedra$/, "");
   if (openGraphDescription) openGraphDescription.content = shell.dataset.pageDescription || "";
   if (openGraphUrl) openGraphUrl.content = shell.dataset.pageCanonical || window.location.href;
   if (openGraphType) openGraphType.content = shell.dataset.pageKind === "article" ? "article" : "website";
@@ -104,7 +104,7 @@ function setupThemeToggle() {
     const next = themeOrder[(themeOrder.indexOf(currentTheme()) + 1) % themeOrder.length];
     document.documentElement.dataset.theme = next;
     try {
-      window.localStorage.setItem("asteron-theme", next);
+      window.localStorage.setItem("kucedra-theme", next);
     } catch {
       // Theme persistence is optional when storage is unavailable.
     }
@@ -132,7 +132,7 @@ function settleNavigation(shell) {
     window.scrollTo({ top: 0, behavior: "instant" });
   }
   focusNewPage(shell);
-  document.dispatchEvent(new CustomEvent("asteron:page-ready"));
+  document.dispatchEvent(new CustomEvent("kucedra:page-ready"));
 }
 
 function bindNavigationEvents() {

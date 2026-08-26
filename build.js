@@ -269,9 +269,9 @@ async function resolveInternalTarget(reference, htmlPath, context) {
   if (/^(#|mailto:|tel:|data:|javascript:)/i.test(decoded)) return null;
   const relativeHtml = path.relative(DIST_DIR, htmlPath);
   const documentRoute = routeForOutput(relativeHtml);
-  const base = `https://asteron.local${context.basePath}${documentRoute}`;
+  const base = `https://kucedra.local${context.basePath}${documentRoute}`;
   const resolved = new URL(decoded, base);
-  if (resolved.origin !== "https://asteron.local") return null;
+  if (resolved.origin !== "https://kucedra.local") return null;
   let cleanPath = decodeURIComponent(resolved.pathname);
   if (context.basePath && cleanPath.startsWith(`${context.basePath}/`)) {
     cleanPath = cleanPath.slice(context.basePath.length);
@@ -338,7 +338,7 @@ async function serveFile(request, response, context) {
   }
   let pathname;
   try {
-    pathname = decodeURIComponent(new URL(request.url, "http://asteron.local").pathname);
+    pathname = decodeURIComponent(new URL(request.url, "http://kucedra.local").pathname);
   } catch {
     response.writeHead(400).end("Bad request");
     return;
@@ -356,7 +356,7 @@ async function serveFile(request, response, context) {
   if (await pathExists(target)) {
     const targetStat = await fs.stat(target);
     if (targetStat.isDirectory()) {
-      const requestUrl = new URL(request.url, "http://asteron.local");
+      const requestUrl = new URL(request.url, "http://kucedra.local");
       response.writeHead(308, { Location: `${requestUrl.pathname}/${requestUrl.search}` }).end();
       return;
     }

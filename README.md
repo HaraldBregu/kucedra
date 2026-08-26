@@ -1,9 +1,9 @@
-# Asteron
+# Kucedra
 
-Asteron is a handcrafted, static company site for a fictional autonomous-systems
+Kucedra is a handcrafted, static company site for a fictional autonomous-systems
 research organization. It uses Markdown content, Nunjucks templates, modern CSS,
-small vanilla JavaScript modules, HTMX-enhanced navigation, and a native WebGL
-signal field. The complete site remains readable and navigable without JavaScript.
+small vanilla JavaScript modules, HTMX-enhanced navigation, and a Three.js WebGL
+sand-and-sky scene. The complete site remains readable and navigable without JavaScript.
 
 ## Requirements
 
@@ -42,7 +42,7 @@ Set `SITE_URL` to produce canonicals and asset paths for another host or a GitHu
 Pages project subpath:
 
 ```bash
-SITE_URL=https://example.github.io/asteron npm run build
+SITE_URL=https://example.github.io/kucedra npm run build
 ```
 
 The OpenGraph PNG is checked in. Regenerate it from its dependency-free procedural
@@ -73,9 +73,9 @@ npm run generate:og
 │   └── partials/footer.html
 ├── static/
 │   ├── css/{styles,prose}.css
-│   ├── js/{main,navigation,shader,contact}.js
+│   ├── js/{main,navigation,night-water,contact}.js
 │   ├── js/vendor/htmx.min.js
-│   ├── shaders/{signal.vert,signal.frag}.glsl
+│   ├── shaders/{night-water.vert,night-water.frag}.glsl
 │   └── images/
 ├── scripts/generate-og.js
 ├── tests/site.test.js
@@ -86,29 +86,30 @@ npm run generate:og
 
 Page copy and structured page data live in YAML front matter and Markdown. Add a
 journal record beneath `content/journal/` with `kind: article`; the journal index,
-homepage recency list, sitemap, metadata, and route are generated automatically.
+sitemap, metadata, and route are generated automatically.
 
 ## Shader architecture
 
-The homepage renderer draws one full-screen triangle in WebGL 1. Its fragment
-shader layers a slowly drifting scalar field at several synthetic depths. Noise-
-warped sine potentials are quantized into contour bands, then combined with
-elliptical propagation paths and a depth haze. Pointer input offsets the sampling
-field slightly, creating perspective without moving interface content.
+The homepage renders a full-screen native WebGL shader. Its fragment shader
+builds a displaced night ocean from choppy directional waves, distance-faded
+micro-ripples, crest edges, and pixel-scale moon glints. The moving surface
+reflects a fine twinkling star field beneath slow cloud and horizon haze.
+Pointer input adds camera parallax without moving the interface content.
 
-There are three compiled variants: LOW (6 field layers), MEDIUM (9), and HIGH
-(13). The renderer selects a starting profile from viewport and device capability,
-samples frame rate, and recompiles downward or upward when sustained performance
-crosses conservative thresholds. Resolution scale changes with each profile.
-Rendering pauses in background tabs and the WebGL context is released after
-navigating away. Reduced-motion users receive the static CSS field instead.
+There are three compiled variants: REALTIME (4 wave layers), REFINED (5), and
+CINEMATIC (6). The renderer selects a starting profile from viewport and device
+capability, samples frame rate, and recompiles downward or upward when sustained
+performance crosses conservative thresholds. Resolution scale changes with each
+profile. Rendering pauses in background tabs and GPU resources are released after
+navigating away. Reduced-motion users receive the static CSS night-ocean scene
+instead.
 
 ## Performance notes
 
 - No webfonts, image frameworks, runtime template code, or component library.
-- One small self-hosted navigation dependency; all other browser code is native.
-- The shader uses a single triangle, capped pixel ratios, compile-time layer counts,
-  tab visibility pausing, and no geometry, textures, or framebuffer passes.
+- The small HTMX runtime is self-hosted; the page does not depend on a CDN.
+- The shader uses one plane, capped pixel ratios, compile-time terrain step counts,
+  tab visibility pausing, and no texture downloads or framebuffer passes.
 - The OpenGraph raster is excluded from page rendering; the in-page texture is a
   tiny tiled SVG and the large systems diagram is inline vector geometry.
 - Content is server-rendered static HTML. HTMX swaps only the page shell while
@@ -119,7 +120,7 @@ navigating away. Reduced-motion users receive the static CSS field instead.
 1. Create a GitHub repository and push this directory with the default branch
    named `main`.
 2. In **Settings → Pages**, set **Source** to **GitHub Actions**.
-3. Push to `main` or run **Deploy Asteron to GitHub Pages** manually from the
+3. Push to `main` or run **Deploy Kucedra to GitHub Pages** manually from the
    Actions tab.
 
 The workflow installs current supported action majors, uses the npm lockfile,

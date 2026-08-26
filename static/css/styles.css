@@ -47,17 +47,17 @@
 
 @layer tokens {
   :root {
-    --bg: #0a0b0b;
-    --bg-raised: #111312;
-    --fg: #e9ebe5;
-    --fg-strong: #f4f5ef;
-    --muted: #939790;
-    --muted-strong: #b6b9b1;
-    --line: rgb(233 235 229 / 0.17);
-    --line-strong: rgb(233 235 229 / 0.35);
-    --accent: #c8bd93;
-    --accent-rgb: 200 189 147;
-    --error: #d79a8e;
+    --bg: #0a0a0a;
+    --bg-raised: #121212;
+    --fg: #e9e9e9;
+    --fg-strong: #f4f4f4;
+    --muted: #959595;
+    --muted-strong: #b7b7b7;
+    --line: rgb(233 233 233 / 0.17);
+    --line-strong: rgb(233 233 233 / 0.35);
+    --accent: #c8c8c8;
+    --accent-rgb: 200 200 200;
+    --error: #d0d0d0;
 
     --space-xs: clamp(0.5rem, 0.44rem + 0.3vw, 0.75rem);
     --space-sm: clamp(0.9rem, 0.78rem + 0.6vw, 1.4rem);
@@ -77,32 +77,32 @@
   }
 
   html[data-theme="light"] {
-    --bg: #e9e8e1;
-    --bg-raised: #deddd5;
-    --fg: #171918;
-    --fg-strong: #080909;
-    --muted: #656963;
-    --muted-strong: #454844;
-    --line: rgb(23 25 24 / 0.17);
-    --line-strong: rgb(23 25 24 / 0.35);
-    --accent: #655e3d;
-    --accent-rgb: 101 94 61;
-    --error: #8c3b2e;
+    --bg: #e9e9e9;
+    --bg-raised: #dddddd;
+    --fg: #181818;
+    --fg-strong: #090909;
+    --muted: #676767;
+    --muted-strong: #464646;
+    --line: rgb(24 24 24 / 0.17);
+    --line-strong: rgb(24 24 24 / 0.35);
+    --accent: #5f5f5f;
+    --accent-rgb: 95 95 95;
+    --error: #4a4a4a;
   }
 
   @media (prefers-color-scheme: light) {
     html[data-theme="auto"] {
-      --bg: #e9e8e1;
-      --bg-raised: #deddd5;
-      --fg: #171918;
-      --fg-strong: #080909;
-      --muted: #656963;
-      --muted-strong: #454844;
-      --line: rgb(23 25 24 / 0.17);
-      --line-strong: rgb(23 25 24 / 0.35);
-      --accent: #655e3d;
-      --accent-rgb: 101 94 61;
-      --error: #8c3b2e;
+      --bg: #e9e9e9;
+      --bg-raised: #dddddd;
+      --fg: #181818;
+      --fg-strong: #090909;
+      --muted: #676767;
+      --muted-strong: #464646;
+      --line: rgb(24 24 24 / 0.17);
+      --line-strong: rgb(24 24 24 / 0.35);
+      --accent: #5f5f5f;
+      --accent-rgb: 95 95 95;
+      --error: #4a4a4a;
     }
   }
 }
@@ -245,7 +245,7 @@
   }
 
   body:has(.page-shell--home) .site-header {
-    color: #f1f2ec;
+    color: #f1f1f1;
   }
 
   .wordmark {
@@ -331,7 +331,7 @@
   .section-index,
   .mono-note,
   .research-id,
-  .signal-readout,
+  .scene-readout,
   .field-status {
     font-family: var(--font-mono);
     font-size: clamp(0.62rem, 0.59rem + 0.11vw, 0.7rem);
@@ -480,43 +480,126 @@
 @layer pages {
   .home-hero {
     position: relative;
-    min-height: 100svh;
+    height: 100svh;
+    min-height: 42rem;
     overflow: hidden;
-    background: #090b0b;
-    color: #eceee8;
+    background: #090909;
+    color: #ededed;
   }
 
-  .signal-stage,
-  .signal-fallback,
-  .signal-canvas,
-  .signal-vignette {
+  .hero-header {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    right: 0;
+    left: 0;
+    display: flex;
+    height: var(--header-height);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .hero-header .wordmark {
+    color: #f1f1f1;
+  }
+
+  .hero-header > p {
+    color: #909090;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .environment-stage,
+  .environment-fallback,
+  .night-water-canvas,
+  .environment-vignette {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
   }
 
-  .signal-fallback {
-    background:
-      radial-gradient(ellipse at 78% 48%, transparent 0 19%, rgb(164 171 151 / 0.13) 19.2% 19.5%, transparent 19.8% 27%, rgb(164 171 151 / 0.08) 27.2% 27.5%, transparent 27.8%),
-      radial-gradient(ellipse at 74% 54%, rgb(164 171 151 / 0.16), transparent 38%),
-      linear-gradient(128deg, #0b0e0e 0%, #0c1110 45%, #11130f 100%);
+  .environment-stage,
+  .environment-fallback {
+    overflow: hidden;
   }
 
-  .signal-canvas {
+  .environment-fallback {
+    background:
+      radial-gradient(circle at 72% 18%, #f4f4f4 0 0.42%, #a8a8a8 0.58%, rgb(255 255 255 / 0.1) 2.2%, transparent 7.8%),
+      linear-gradient(to bottom, #111111 0%, #1d1d1d 50%, #282828 59%, #111111 60%, #090909 100%);
+  }
+
+  .environment-stars {
+    position: absolute;
+    inset: 0 0 auto;
+    display: block;
+    height: 61%;
+    background:
+      radial-gradient(circle at 8% 21%, #d8d8d8 0 0.06rem, transparent 0.09rem),
+      radial-gradient(circle at 18% 38%, #9a9a9a 0 0.045rem, transparent 0.075rem),
+      radial-gradient(circle at 28% 14%, #eeeeee 0 0.05rem, transparent 0.085rem),
+      radial-gradient(circle at 39% 31%, #bdbdbd 0 0.04rem, transparent 0.075rem),
+      radial-gradient(circle at 49% 11%, #9f9f9f 0 0.045rem, transparent 0.08rem),
+      radial-gradient(circle at 58% 37%, #e4e4e4 0 0.055rem, transparent 0.09rem),
+      radial-gradient(circle at 67% 27%, #a7a7a7 0 0.04rem, transparent 0.075rem),
+      radial-gradient(circle at 79% 8%, #d1d1d1 0 0.045rem, transparent 0.08rem),
+      radial-gradient(circle at 88% 33%, #eeeeee 0 0.055rem, transparent 0.09rem),
+      radial-gradient(circle at 95% 17%, #9a9a9a 0 0.04rem, transparent 0.075rem);
+    opacity: 0.72;
+  }
+
+  .environment-water {
+    position: absolute;
+    right: -3%;
+    bottom: -3%;
+    left: -3%;
+    display: block;
+    height: 43%;
+    overflow: hidden;
+    background:
+      repeating-linear-gradient(176deg, transparent 0 8%, rgb(220 220 220 / 0.035) 8.3%, transparent 8.8%),
+      linear-gradient(to bottom, #1d1d1d 0%, #101010 34%, #090909 100%);
+    box-shadow: 0 -1.5rem 4rem rgb(210 210 210 / 0.08);
+    transform: rotate(-0.5deg);
+  }
+
+  .environment-water::before {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(to bottom, transparent 0 1.7rem, rgb(235 235 235 / 0.04) 1.76rem, transparent 1.86rem);
+    content: "";
+    transform: skewX(-12deg);
+  }
+
+  .environment-water::after {
+    position: absolute;
+    top: -4%;
+    bottom: 4%;
+    left: 65%;
+    width: 16%;
+    background: linear-gradient(to bottom, rgb(245 245 245 / 0.28), rgb(210 210 210 / 0.08) 38%, transparent 92%);
+    clip-path: polygon(46% 0, 56% 0, 68% 15%, 43% 24%, 76% 35%, 25% 48%, 82% 61%, 13% 76%, 88% 88%, 0 100%);
+    content: "";
+    filter: blur(0.4rem);
+  }
+
+  .night-water-canvas {
     opacity: 0;
     transition: opacity 1.2s var(--ease-standard);
   }
 
-  .signal-canvas.is-ready {
-    opacity: 0.92;
+  .night-water-canvas.is-ready {
+    opacity: 1;
   }
 
-  .signal-vignette {
+  .environment-vignette {
     background:
-      linear-gradient(90deg, rgb(5 6 6 / 0.78) 0%, rgb(5 6 6 / 0.42) 43%, transparent 76%),
-      linear-gradient(0deg, rgb(5 6 6 / 0.68) 0%, transparent 34%),
-      radial-gradient(circle at 50% 48%, transparent 30%, rgb(5 6 6 / 0.36) 100%);
+      linear-gradient(90deg, rgb(7 7 7 / 0.82) 0%, rgb(7 7 7 / 0.43) 42%, transparent 78%),
+      linear-gradient(0deg, rgb(6 6 6 / 0.8) 0%, transparent 46%),
+      radial-gradient(circle at 58% 41%, transparent 34%, rgb(8 8 8 / 0.28) 100%);
   }
 
   .hero-copy {
@@ -525,28 +608,28 @@
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: var(--space-md);
-    height: 100svh;
-    min-height: 42rem;
+    height: 100%;
     align-content: end;
-    padding-bottom: clamp(6.5rem, 12vh, 9rem);
+    padding-bottom: clamp(6.75rem, 12vh, 9.5rem);
   }
 
   .hero-kicker {
     grid-column: 1 / 5;
     margin-bottom: var(--space-md);
-    color: #aeb2a9;
+    color: #aeaeae;
   }
 
   .hero-copy h1 {
     display: flex;
     grid-column: 1 / 11;
     flex-direction: column;
+    color: #eeeeee;
     font-size: clamp(3.5rem, 7.75vw, 9.25rem);
     line-height: 0.86;
   }
 
   .hero-copy h1 em {
-    color: #c6c6bb;
+    color: #c6c6c6;
     font-weight: 400;
   }
 
@@ -554,51 +637,18 @@
     grid-column: 9 / -1;
     max-width: 34rem;
     margin-top: var(--space-md);
-    color: #b1b5ae;
+    color: #b3b3b3;
     font-size: clamp(0.9rem, 0.94vw, 1.06rem);
   }
 
-  .scroll-cue {
-    position: absolute;
-    z-index: 3;
-    bottom: var(--space-md);
-    left: var(--side);
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    color: #aeb2a9;
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    letter-spacing: 0.1em;
-    text-decoration: none;
-    text-transform: uppercase;
-  }
-
-  .scroll-cue i {
-    position: relative;
-    width: 3.5rem;
-    height: 1px;
-    overflow: hidden;
-    background: rgb(233 235 229 / 0.25);
-  }
-
-  .scroll-cue i::after {
-    position: absolute;
-    inset: 0;
-    translate: -100% 0;
-    background: #d7d9d2;
-    content: "";
-    animation: cue 2.8s var(--ease-standard) infinite;
-  }
-
-  .signal-readout {
+  .scene-readout {
     position: absolute;
     z-index: 3;
     right: var(--side);
     bottom: var(--space-md);
     display: flex;
     gap: 1.5rem;
-    color: #777d75;
+    color: #7a7a7a;
     font-size: 0.55rem;
   }
 
@@ -1363,7 +1413,7 @@
   }
 }
 
-@media (max-width: 46rem) {
+  @media (max-width: 46rem) {
   :root {
     --side: 1.25rem;
     --space-xl: clamp(5rem, 26vw, 8rem);
@@ -1423,8 +1473,8 @@
     justify-content: center;
     gap: 1rem;
     padding: var(--side);
-    background: #0a0b0b;
-    color: #e9ebe5;
+    background: #0a0a0a;
+    color: #e9e9e9;
     opacity: 0;
     transition: opacity 180ms, visibility 180ms;
   }
@@ -1440,7 +1490,7 @@
 
   body.nav-open .wordmark,
   body.nav-open .nav-toggle {
-    color: #e9ebe5;
+    color: #e9e9e9;
   }
 
   .primary-nav a {
@@ -1495,6 +1545,10 @@
     padding-bottom: 7rem;
   }
 
+  .hero-header > p {
+    display: none;
+  }
+
   .hero-kicker,
   .hero-copy h1,
   .hero-description {
@@ -1511,14 +1565,14 @@
     margin-top: 1.5rem;
   }
 
-  .signal-readout {
+  .scene-readout {
     display: none;
   }
 
-  .signal-vignette {
+  .environment-vignette {
     background:
-      linear-gradient(0deg, rgb(5 6 6 / 0.86) 0%, rgb(5 6 6 / 0.22) 60%, transparent 100%),
-      radial-gradient(circle at 68% 38%, transparent 15%, rgb(5 6 6 / 0.42) 100%);
+      linear-gradient(0deg, rgb(5 5 5 / 0.86) 0%, rgb(5 5 5 / 0.22) 60%, transparent 100%),
+      radial-gradient(circle at 68% 38%, transparent 15%, rgb(5 5 5 / 0.42) 100%);
   }
 
   .home-manifest,
@@ -1796,7 +1850,7 @@
     transition-duration: 0.01ms !important;
   }
 
-  .signal-canvas {
+  .night-water-canvas {
     display: none;
   }
 
@@ -1807,7 +1861,7 @@
 }
 
 @media (forced-colors: active) {
-  .signal-stage,
+  .environment-stage,
   body::after {
     display: none;
   }
