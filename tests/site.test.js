@@ -67,6 +67,16 @@ test("homepage is a single Kucedra hero", async () => {
   assert.doesNotMatch(source, /<nav\b/i);
 });
 
+test("top branding is a compact icon without a visible name", async () => {
+  for (const relative of ["index.html", "research/index.html"]) {
+    const source = await fs.readFile(path.join(DIST, relative), "utf8");
+    const mark = source.match(/<a\b[^>]*class=["'][^"']*\bbrand-mark\b[^"']*["'][^>]*>([\s\S]*?)<\/a>/i);
+    assert.ok(mark, `${relative}: brand mark`);
+    assert.match(mark[1], /<svg\b/i, `${relative}: vector logo`);
+    assert.equal(mark[1].replace(/<[^>]+>/g, "").trim(), "", `${relative}: visible brand name`);
+  }
+});
+
 test("contact form controls are labelled", async () => {
   const source = await fs.readFile(path.join(DIST, "contact", "index.html"), "utf8");
   const labelTargets = new Set(
