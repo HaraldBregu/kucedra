@@ -62,22 +62,6 @@
               <a href="{{ url_for(item.path) }}"{% if page.route == item.path %} aria-current="page"{% endif %} data-nav-link>{{ item.label }}</a>
             {% endfor %}
           </div>
-          <div class="primary-nav-utility">
-            <button
-              class="theme-toggle"
-              type="button"
-              aria-label="{{ ui.theme_change }}"
-              title="{{ ui.theme_title }} {{ ui.theme_automatic }}"
-              data-theme-current-label="{{ ui.theme_current }}"
-              data-theme-title-label="{{ ui.theme_title }}"
-              data-theme-auto-label="{{ ui.theme_auto }}"
-              data-theme-automatic-label="{{ ui.theme_automatic }}"
-              data-theme-dark-label="{{ ui.theme_dark }}"
-              data-theme-light-label="{{ ui.theme_light }}"
-            >
-              <span aria-hidden="true">◐</span><span class="theme-label">{{ ui.theme_auto }}</span>
-            </button>
-          </div>
         </div>
       </nav>
     </header>

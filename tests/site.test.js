@@ -195,6 +195,7 @@ test("every page has a logo-left, menu-right navigation header", async () => {
     const nav = header[1].match(/<nav\b[^>]*id=["']primary-nav["'][^>]*>([\s\S]*?)<\/nav>/i);
     assert.ok(nav, `${relative}: menu panel`);
     assert.equal(count(nav[1], /<a\b/gi), 4, `${relative}: menu item count`);
+    assert.doesNotMatch(nav[1], /theme-toggle|data-theme-/i, `${relative}: no menu theme control`);
   }
 
   const navigation = await fs.readFile(path.join(DIST, "static", "js", "navigation.js"), "utf8");
@@ -203,6 +204,10 @@ test("every page has a logo-left, menu-right navigation header", async () => {
   assert.match(navigation, /setAttribute\("inert", ""\)/);
   assert.match(navigation, /event\.key === "Escape"/);
   assert.match(styles, /\.brand-mark img\s*\{[^}]*width:\s*clamp\(3rem,/s, "large navigation logo");
+  const menuLinkRule = styles.match(/\.primary-nav a\s*\{([^}]*)\}/);
+  assert.ok(menuLinkRule, "menu link styles");
+  assert.doesNotMatch(menuLinkRule[1], /border-(?:top|bottom)|counter|grid-template/, "plain menu links");
+  assert.doesNotMatch(styles, /\.primary-nav a(?:::\s*before|:last-child)/, "no menu counters or trailing divider");
 
   const makeElement = () => {
     const attributes = new Map();
@@ -310,6 +315,17 @@ test("every page has a logo-left, menu-right navigation header", async () => {
   }
 });
 
+test("page typography uses the reduced responsive scale", async () => {
+  const [styles, prose] = await Promise.all([
+    fs.readFile(path.join(DIST, "static", "css", "styles.css"), "utf8"),
+    fs.readFile(path.join(DIST, "static", "css", "prose.css"), "utf8"),
+  ]);
+  assert.match(styles, /\.page-intro h1\s*\{[^}]*font-size:\s*clamp\(3\.2rem,\s*6\.5vw,\s*7\.5rem\)/s, "page title scale");
+  assert.match(styles, /\.journal-article h1\s*\{[^}]*font-size:\s*clamp\(3\.2rem,\s*6\.5vw,\s*7\.5rem\)/s, "article title scale");
+  assert.match(styles, /\.primary-nav a\s*\{[^}]*font-size:\s*clamp\(2\.5rem,\s*min\(6vw,\s*9vh\),\s*5\.5rem\)/s, "menu title scale");
+  assert.match(prose, /\.prose--article\s*\{[^}]*font-size:\s*clamp\(1\.05rem,\s*1\.15vw,\s*1\.22rem\)/s, "article body scale");
+});
+
 test("footer language selector switches to the equivalent English or Italian page", async () => {
   const pairs = [
     ["index.html", "it/index.html"],
@@ -382,7 +398,8 @@ test("footer theme selector exposes and synchronizes all persistent theme choice
     fs.readFile(path.join(DIST, "static", "js", "navigation.js"), "utf8"),
     fs.readFile(path.join(DIST, "static", "js", "main.js"), "utf8"),
   ]);
-  assert.match(navigation, /\.theme-toggle, \[data-theme-selector\]/);
+  assert.match(navigation, /querySelectorAll\("\[data-theme-selector\]"\)/);
+  assert.doesNotMatch(navigation, /\.theme-toggle/);
   assert.match(navigation, /localStorage\.setItem\("kucedra-theme", theme\)/);
   assert.match(navigation, /option\.dataset\.themeOption/);
   assert.match(navigation, /selector\.open = false/);

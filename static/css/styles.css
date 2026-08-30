@@ -121,7 +121,7 @@
     overflow-x: clip;
     background: var(--bg);
     color: var(--fg);
-    font-size: clamp(0.96rem, 0.92rem + 0.18vw, 1.075rem);
+    font-size: clamp(0.92rem, 0.89rem + 0.14vw, 1rem);
     line-height: 1.55;
     text-rendering: optimizeLegibility;
   }
@@ -353,14 +353,13 @@
   .primary-nav-inner {
     display: grid;
     height: 100%;
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: auto 1fr;
     gap: var(--space-sm);
     padding-top: calc(var(--header-height) + var(--space-sm));
     padding-bottom: var(--space-md);
   }
 
-  .primary-nav-label,
-  .primary-nav-utility {
+  .primary-nav-label {
     color: #78958f;
     font-family: var(--font-mono);
     font-size: 0.61rem;
@@ -370,19 +369,14 @@
 
   .primary-nav-links {
     align-self: center;
-    counter-reset: navigation-item;
   }
 
   .primary-nav a {
-    display: grid;
-    align-items: baseline;
+    display: block;
     padding: clamp(0.6rem, 1.25vh, 1rem) 0;
-    border-top: 1px solid rgb(132 187 177 / 0.22);
     color: #dfd2ba;
-    counter-increment: navigation-item;
     font-family: var(--font-display);
-    font-size: clamp(3rem, min(7.4vw, 11vh), 6.75rem);
-    grid-template-columns: clamp(2.5rem, 6vw, 5.25rem) 1fr;
+    font-size: clamp(2.5rem, min(6vw, 9vh), 5.5rem);
     letter-spacing: -0.045em;
     line-height: 0.88;
     opacity: 0;
@@ -390,19 +384,6 @@
     text-transform: none;
     translate: 1.5rem 0;
     transition: color 180ms var(--ease-standard), opacity 320ms var(--ease-out), translate 420ms var(--ease-out);
-  }
-
-  .primary-nav a:last-child {
-    border-bottom: 1px solid rgb(132 187 177 / 0.22);
-  }
-
-  .primary-nav a::before {
-    align-self: center;
-    color: #78958f;
-    content: "0" counter(navigation-item);
-    font-family: var(--font-mono);
-    font-size: clamp(0.55rem, 0.8vw, 0.7rem);
-    letter-spacing: 0.08em;
   }
 
   .primary-nav.is-open a {
@@ -431,12 +412,6 @@
     font-style: italic;
   }
 
-  .primary-nav-utility {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-  }
-
   body.nav-open {
     overflow: hidden;
   }
@@ -448,31 +423,6 @@
   body.nav-open .brand-mark img {
     filter: invert(91%) sepia(19%) saturate(505%) hue-rotate(348deg) brightness(103%) contrast(88%);
     opacity: 1;
-  }
-
-  .theme-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.5rem 0;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-    font-size: inherit;
-    letter-spacing: inherit;
-    text-transform: inherit;
-  }
-
-  .theme-toggle > span:first-child {
-    font-size: 0.8rem;
-  }
-
-  .theme-label {
-    color: var(--muted);
-  }
-
-  .primary-nav .theme-label {
-    color: #78958f;
   }
 
   .no-js .nav-toggle {
@@ -497,7 +447,7 @@
     padding: 0;
   }
 
-  .no-js :is(.primary-nav-label, .primary-nav-utility) {
+  .no-js .primary-nav-label {
     display: none;
   }
 
@@ -519,10 +469,6 @@
     opacity: 1;
     text-transform: uppercase;
     translate: 0;
-  }
-
-  .no-js .primary-nav a::before {
-    display: none;
   }
 
   .eyebrow,
@@ -581,7 +527,7 @@
   }
 
   .section-heading h2 {
-    font-size: clamp(2.5rem, 4.2vw, 5.5rem);
+    font-size: clamp(2.1rem, 3.4vw, 4.4rem);
     line-height: 0.98;
   }
 
@@ -617,7 +563,7 @@
   .page-intro h1 {
     grid-column: 4 / -1;
     max-width: 12ch;
-    font-size: clamp(4.2rem, 8.8vw, 10rem);
+    font-size: clamp(3.2rem, 6.5vw, 7.5rem);
     line-height: 0.87;
   }
 
@@ -626,7 +572,7 @@
     max-width: 39rem;
     margin-top: var(--space-lg);
     color: var(--muted-strong);
-    font-size: clamp(1.05rem, 1.1vw, 1.3rem);
+    font-size: clamp(1rem, 1vw, 1.18rem);
     line-height: 1.55;
   }
 
@@ -649,7 +595,7 @@
     margin-top: var(--space-sm);
     color: var(--muted);
     font-family: var(--font-display);
-    font-size: 1.2rem;
+    font-size: 1.05rem;
   }
 
   .footer-copyright {
@@ -1038,7 +984,7 @@
     width: 100%;
     color: #f0e1c5;
     max-width: none;
-    font-size: clamp(1.8rem, 2.8vw, 3.4rem);
+    font-size: clamp(1.65rem, 2.45vw, 3rem);
     line-height: 1;
     text-align: center;
   }
@@ -1085,7 +1031,7 @@
 
   .home-manifest h2 {
     max-width: 15ch;
-    font-size: clamp(3rem, 5.6vw, 7rem);
+    font-size: clamp(2.4rem, 4.4vw, 5.5rem);
     line-height: 0.98;
   }
 
@@ -1123,7 +1069,7 @@
 
   .research-list h3 {
     margin-bottom: 0.8rem;
-    font-size: clamp(1.8rem, 2.65vw, 3.3rem);
+    font-size: clamp(1.55rem, 2.2vw, 2.7rem);
     line-height: 1;
   }
 
@@ -1214,7 +1160,7 @@
   .closing-statement h2,
   .content-section h2 {
     margin-block: var(--space-md);
-    font-size: clamp(3rem, 5.2vw, 6.6rem);
+    font-size: clamp(2.4rem, 4.1vw, 5.2rem);
     line-height: 0.95;
   }
 
@@ -1272,7 +1218,7 @@
 
   .journal-row h3 {
     font-family: var(--font-display);
-    font-size: clamp(1.45rem, 2.1vw, 2.55rem);
+    font-size: clamp(1.3rem, 1.75vw, 2.1rem);
     line-height: 1.05;
   }
 
@@ -1336,7 +1282,7 @@
   .research-area h2 {
     max-width: 8ch;
     margin-top: var(--space-sm);
-    font-size: clamp(3.5rem, 6vw, 7.6rem);
+    font-size: clamp(2.8rem, 4.8vw, 6rem);
     line-height: 0.9;
   }
 
@@ -1350,7 +1296,7 @@
   .area-description {
     max-width: 32rem;
     font-family: var(--font-display);
-    font-size: clamp(1.75rem, 2.5vw, 3rem);
+    font-size: clamp(1.5rem, 2.05vw, 2.5rem);
     line-height: 1.15;
   }
 
@@ -1406,7 +1352,7 @@
   .company-locations > header h2 {
     margin-top: var(--space-md);
     font-family: var(--font-display);
-    font-size: clamp(2.5rem, 4vw, 5rem);
+    font-size: clamp(2.1rem, 3.3vw, 4.1rem);
     line-height: 1;
   }
 
@@ -1431,7 +1377,7 @@
 
   .company-principles h3 {
     font-family: var(--font-display);
-    font-size: clamp(1.45rem, 2vw, 2.3rem);
+    font-size: clamp(1.3rem, 1.7vw, 1.95rem);
     line-height: 1.1;
   }
 
@@ -1485,7 +1431,7 @@
 
   .location-list h3 {
     font-family: var(--font-display);
-    font-size: 2rem;
+    font-size: 1.65rem;
   }
 
   .location-list p,
@@ -1558,7 +1504,7 @@
   .journal-article h1 {
     grid-column: 3 / 12;
     margin-top: var(--space-lg);
-    font-size: clamp(4rem, 8.5vw, 10rem);
+    font-size: clamp(3.2rem, 6.5vw, 7.5rem);
     line-height: 0.85;
   }
 
@@ -1566,7 +1512,7 @@
     grid-column: 7 / 11;
     margin-top: var(--space-md);
     color: var(--muted-strong);
-    font-size: 1.2rem;
+    font-size: 1.05rem;
   }
 
   .article-layout {
@@ -1673,7 +1619,7 @@
     background: transparent;
     color: var(--fg-strong);
     font-family: var(--font-display);
-    font-size: clamp(1.5rem, 2.5vw, 3rem);
+    font-size: clamp(1.3rem, 2vw, 2.4rem);
     line-height: 1.2;
     resize: vertical;
   }
@@ -1837,8 +1783,7 @@
   }
 
   .primary-nav a {
-    font-size: clamp(2.65rem, min(13vw, 10vh), 4.5rem);
-    grid-template-columns: 2.4rem 1fr;
+    font-size: clamp(2.2rem, min(11vw, 8vh), 3.8rem);
   }
 
   .no-js .primary-nav {
@@ -1870,7 +1815,7 @@
   }
 
   .hero-copy h1 {
-    font-size: clamp(1.55rem, 6.5vw, 2.4rem);
+    font-size: clamp(1.4rem, 5.7vw, 2.1rem);
     line-height: 1.02;
   }
 
@@ -1905,7 +1850,7 @@
   .systems-copy h2,
   .closing-statement h2,
   .content-section h2 {
-    font-size: clamp(2.8rem, 13vw, 4.6rem);
+    font-size: clamp(2.3rem, 10.5vw, 3.8rem);
   }
 
   .manifest-meta,
@@ -1993,7 +1938,7 @@
 
   .page-intro h1 {
     max-width: 10ch;
-    font-size: clamp(4rem, 19vw, 7rem);
+    font-size: clamp(3rem, 15vw, 5.2rem);
   }
 
   .page-intro .lede {
@@ -2014,7 +1959,7 @@
   }
 
   .research-area h2 {
-    font-size: clamp(3.4rem, 17vw, 5.7rem);
+    font-size: clamp(2.7rem, 13.5vw, 4.4rem);
   }
 
   .research-area-body {
@@ -2079,7 +2024,7 @@
   .journal-article h1 {
     order: 3;
     margin-top: var(--space-md);
-    font-size: clamp(3.6rem, 17vw, 6.5rem);
+    font-size: clamp(2.9rem, 14vw, 5rem);
   }
 
   .article-dek {
@@ -2126,7 +2071,7 @@
   .form-field input,
   .form-field textarea {
     padding-right: 0;
-    font-size: clamp(1.7rem, 8vw, 2.5rem);
+    font-size: clamp(1.4rem, 6.5vw, 2.1rem);
   }
 
   .field-status {

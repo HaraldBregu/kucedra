@@ -107,22 +107,8 @@ function themeLabels(control) {
 
 function updateThemeControls() {
   const theme = currentTheme();
-  document.querySelectorAll(".theme-toggle, [data-theme-selector]").forEach((control) => {
+  document.querySelectorAll("[data-theme-selector]").forEach((control) => {
     const labels = themeLabels(control);
-
-    if (control.matches(".theme-toggle")) {
-      const titleValue = theme === "auto"
-        ? control.dataset.themeAutomaticLabel || "automatic"
-        : labels[theme].toLocaleLowerCase(document.documentElement.lang || undefined);
-      const label = control.querySelector(".theme-label");
-      if (label) label.textContent = labels[theme];
-      control.title = `${control.dataset.themeTitleLabel || "Color theme:"} ${titleValue}`;
-      control.setAttribute(
-        "aria-label",
-        `${control.dataset.themeCurrentLabel || "Change color theme. Current theme:"} ${labels[theme]}`,
-      );
-      return;
-    }
 
     const current = control.querySelector("[data-theme-current]");
     const summary = control.querySelector("summary");
@@ -147,18 +133,6 @@ function setTheme(theme) {
   } catch {
     // Theme persistence is optional when storage is unavailable.
   }
-  updateThemeControls();
-}
-
-function setupThemeToggle() {
-  document.querySelectorAll(".theme-toggle").forEach((button) => {
-    if (button.dataset.bound) return;
-    button.dataset.bound = "true";
-    button.addEventListener("click", () => {
-      const next = themeOrder[(themeOrder.indexOf(currentTheme()) + 1) % themeOrder.length];
-      setTheme(next);
-    });
-  });
   updateThemeControls();
 }
 
@@ -252,7 +226,6 @@ function bindNavigationEvents() {
 
 export function mountNavigation() {
   setupNavigationMenu();
-  setupThemeToggle();
   setupThemeSelectors();
   setupFooterSelectors();
   bindNavigationEvents();
