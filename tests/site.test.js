@@ -151,6 +151,9 @@ test("homepage uses the ported WebGL ocean and external GLSL shaders", async () 
   assert.match(fragmentShader, /float\s+variance\s*=\s*mix\(0\.75,\s*0\.6,\s*u_night\)/);
   assert.match(fragmentShader, /float\s+grainIntensity\s*=\s*mix\(0\.4,\s*0\.065,\s*u_night\)/);
   assert.match(fragmentShader, /vec3\s+getNightSky\s*\(/);
+  assert.match(fragmentShader, /const\s+vec2\s+STAR_LAYOUT_SEED\s*=\s*vec2\(37\.17,\s*83\.41\)/);
+  assert.match(fragmentShader, /vec2\s+grid\s*=\s*vec2\(37\.0,\s*27\.0\)/);
+  assert.match(styles, /radial-gradient\(circle at 6% 33%/);
   assert.match(fragmentShader, /vec3\s+getDaySky\s*\(/);
   assert.match(fragmentShader, /gl_FragColor\s*=/);
 
@@ -324,6 +327,8 @@ test("page typography uses the reduced responsive scale", async () => {
   assert.match(styles, /\.journal-article h1\s*\{[^}]*font-size:\s*clamp\(3\.2rem,\s*6\.5vw,\s*7\.5rem\)/s, "article title scale");
   assert.match(styles, /\.primary-nav a\s*\{[^}]*font-size:\s*clamp\(2\.5rem,\s*min\(6vw,\s*9vh\),\s*5\.5rem\)/s, "menu title scale");
   assert.match(prose, /\.prose--article\s*\{[^}]*font-size:\s*clamp\(1\.05rem,\s*1\.15vw,\s*1\.22rem\)/s, "article body scale");
+  assert.match(styles, /--font-display:\s*Baskerville,\s*"Baskerville Old Face",\s*"Hoefler Text"/, "classical display font stack");
+  assert.match(styles, /--font-body:\s*"Hoefler Text",\s*"Iowan Old Style",\s*Baskerville/, "classical body font stack");
 });
 
 test("footer language selector switches to the equivalent English or Italian page", async () => {

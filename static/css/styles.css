@@ -65,8 +65,8 @@
     --space-lg: clamp(3rem, 2.06rem + 4.7vw, 7rem);
     --space-xl: clamp(6rem, 3.56rem + 12.2vw, 16rem);
 
-    --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
-    --font-body: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --font-display: Baskerville, "Baskerville Old Face", "Hoefler Text", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --font-body: "Hoefler Text", "Iowan Old Style", Baskerville, "Palatino Linotype", Georgia, serif;
     --font-mono: "SFMono-Regular", "Cascadia Mono", "Liberation Mono", Menlo, monospace;
 
     --side: clamp(1.35rem, 4.8vw, 5rem);
@@ -123,6 +123,7 @@
     color: var(--fg);
     font-size: clamp(0.92rem, 0.89rem + 0.14vw, 1rem);
     line-height: 1.55;
+    font-variant-ligatures: common-ligatures discretionary-ligatures;
     text-rendering: optimizeLegibility;
   }
 
@@ -169,7 +170,7 @@
   h1,
   h2 {
     font-family: var(--font-display);
-    letter-spacing: -0.035em;
+    letter-spacing: -0.015em;
   }
 
   .skip-link {
@@ -377,7 +378,7 @@
     color: #dfd2ba;
     font-family: var(--font-display);
     font-size: clamp(2.5rem, min(6vw, 9vh), 5.5rem);
-    letter-spacing: -0.045em;
+    letter-spacing: -0.02em;
     line-height: 0.88;
     opacity: 0;
     text-decoration: none;
@@ -791,16 +792,16 @@
     display: block;
     height: 61%;
     background:
-      radial-gradient(circle at 8% 21%, #d9cdb4 0 0.06rem, transparent 0.09rem),
-      radial-gradient(circle at 18% 38%, #77968f 0 0.045rem, transparent 0.075rem),
-      radial-gradient(circle at 28% 14%, #eadabd 0 0.05rem, transparent 0.085rem),
-      radial-gradient(circle at 39% 31%, #bdb69f 0 0.04rem, transparent 0.075rem),
-      radial-gradient(circle at 49% 11%, #86a49d 0 0.045rem, transparent 0.08rem),
-      radial-gradient(circle at 58% 37%, #dfd2b8 0 0.055rem, transparent 0.09rem),
-      radial-gradient(circle at 67% 27%, #7f9d96 0 0.04rem, transparent 0.075rem),
-      radial-gradient(circle at 79% 8%, #cfc5ad 0 0.045rem, transparent 0.08rem),
-      radial-gradient(circle at 88% 33%, #eadabd 0 0.055rem, transparent 0.09rem),
-      radial-gradient(circle at 95% 17%, #78968f 0 0.04rem, transparent 0.075rem);
+      radial-gradient(circle at 6% 33%, #d9cdb4 0 0.06rem, transparent 0.09rem),
+      radial-gradient(circle at 15% 9%, #77968f 0 0.045rem, transparent 0.075rem),
+      radial-gradient(circle at 24% 27%, #eadabd 0 0.05rem, transparent 0.085rem),
+      radial-gradient(circle at 37% 6%, #bdb69f 0 0.04rem, transparent 0.075rem),
+      radial-gradient(circle at 46% 35%, #86a49d 0 0.045rem, transparent 0.08rem),
+      radial-gradient(circle at 59% 16%, #dfd2b8 0 0.055rem, transparent 0.09rem),
+      radial-gradient(circle at 68% 38%, #7f9d96 0 0.04rem, transparent 0.075rem),
+      radial-gradient(circle at 77% 23%, #cfc5ad 0 0.045rem, transparent 0.08rem),
+      radial-gradient(circle at 89% 7%, #eadabd 0 0.055rem, transparent 0.09rem),
+      radial-gradient(circle at 96% 30%, #78968f 0 0.04rem, transparent 0.075rem);
     opacity: 0.72;
   }
 
@@ -808,9 +809,9 @@
     position: absolute;
     inset: 0;
     background:
-      radial-gradient(circle, #d9cdb4 0 0.025rem, transparent 0.045rem) 0 0 / 5.7rem 4.3rem repeat,
-      radial-gradient(circle, #73938c 0 0.02rem, transparent 0.04rem) 1.8rem 2.1rem / 8.9rem 6.7rem repeat,
-      radial-gradient(circle, #eadabd 0 0.018rem, transparent 0.038rem) 3.2rem 0.7rem / 12.4rem 9.1rem repeat;
+      radial-gradient(circle, #d9cdb4 0 0.025rem, transparent 0.045rem) 0.9rem 1.3rem / 6.3rem 5.1rem repeat,
+      radial-gradient(circle, #73938c 0 0.02rem, transparent 0.04rem) 4.1rem 0.4rem / 9.7rem 7.3rem repeat,
+      radial-gradient(circle, #eadabd 0 0.018rem, transparent 0.038rem) 2.2rem 3.9rem / 13.8rem 10.2rem repeat;
     content: "";
     opacity: 0.5;
   }
@@ -819,12 +820,12 @@
     position: absolute;
     top: -72%;
     bottom: -72%;
-    left: 58%;
-    width: 20%;
+    left: 43%;
+    width: 17%;
     background: linear-gradient(to right, transparent, rgb(100 157 147 / 0.04) 38%, rgb(223 210 184 / 0.06) 50%, rgb(100 157 147 / 0.03) 64%, transparent);
     content: "";
     filter: blur(1.2rem);
-    transform: rotate(27deg);
+    transform: rotate(-18deg);
   }
 
   .environment-water {
@@ -983,7 +984,7 @@
     display: block;
     width: 100%;
     color: #f0e1c5;
-    max-width: none;
+    max-width: 38.4ch;
     font-size: clamp(1.65rem, 2.45vw, 3rem);
     line-height: 1;
     text-align: center;

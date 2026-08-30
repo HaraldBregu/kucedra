@@ -35,6 +35,7 @@ const vec3 KUCEDRA_TEAL = vec3(0.1569, 0.4275, 0.4078);
 const vec3 KUCEDRA_SEA_GLASS = vec3(0.3765, 0.6157, 0.5804);
 const vec3 KUCEDRA_PARCHMENT = vec3(0.8196, 0.7529, 0.6235);
 const vec3 KUCEDRA_BONE = vec3(0.9412, 0.8824, 0.7725);
+const vec2 STAR_LAYOUT_SEED = vec2(37.17, 83.41);
 
 float hash21(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -77,23 +78,27 @@ vec2 dirToScreenUV(vec3 dir) {
 }
 
 float star(vec2 screenUv, vec2 cellId, vec2 grid) {
-  float rnd = hash21(cellId);
+  vec2 seededCell = cellId + STAR_LAYOUT_SEED;
+  float rnd = hash21(seededCell);
   if (rnd > 0.8) return 0.0;
-  vec2 starPos = vec2(hash21(cellId + 0.1), hash21(cellId + 0.2));
+  vec2 starPos = vec2(
+    hash21(seededCell + vec2(0.37, 0.91)),
+    hash21(seededCell + vec2(1.13, 0.29))
+  );
   vec2 starUv = (cellId + starPos) / grid;
   vec2 deltaPx = (screenUv - starUv) * iResolution.xy;
-  float sizePx = 0.25 + hash21(cellId + 0.3) * 0.45;
+  float sizePx = 0.25 + hash21(seededCell + vec2(0.71, 1.47)) * 0.45;
   float d = length(deltaPx);
   float core = smoothstep(sizePx, sizePx * 0.2, d);
-  float flickerPhase = hash21(cellId + 0.4) * 6.28318;
-  float flickerSpeed = 0.2 + hash21(cellId + 0.5) * 0.3;
-  float flickerAmount = mix(0.1, 0.35, hash21(cellId + 0.7));
+  float flickerPhase = hash21(seededCell + vec2(1.91, 0.43)) * 6.28318;
+  float flickerSpeed = 0.2 + hash21(seededCell + vec2(0.19, 2.17)) * 0.3;
+  float flickerAmount = mix(0.1, 0.35, hash21(seededCell + vec2(2.31, 1.07)));
   float flicker = mix(
     1.0 - flickerAmount,
     1.0 + flickerAmount,
     0.5 + 0.5 * sin(iTime * flickerSpeed + flickerPhase)
   );
-  float lumens = mix(1.0, 12.0, hash21(cellId + 0.6));
+  float lumens = mix(1.0, 12.0, hash21(seededCell + vec2(1.61, 2.53)));
   float brightness = mix(0.6, 1.4, lumens / 12.0);
   return core * flicker * brightness;
 }
@@ -278,7 +283,7 @@ vec3 getNightSky(vec3 direction) {
     && screenUv.y >= 0.35
     && screenUv.y <= 1.0
   ) {
-    vec2 grid = vec2(40.0, 30.0);
+    vec2 grid = vec2(37.0, 27.0);
     vec2 baseCell = floor(screenUv * grid);
     float stars = 0.0;
     for (int y = -1; y <= 1; y++) {
