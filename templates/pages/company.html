@@ -17,17 +17,17 @@
       </header>
 
       <section class="company-mission shell content-section" aria-labelledby="mission-title">
-        <p class="section-index">01 / Mission</p>
+        <p class="section-index">{{ ui.company.mission_label }}</p>
         <div>
-          <h2 id="mission-title" data-reveal>Extend the distance at which complex systems can be trusted.</h2>
+          <h2 id="mission-title" data-reveal>{{ ui.company.mission_title }}</h2>
           <div class="prose">{{ page.content|safe }}</div>
         </div>
       </section>
 
       <section class="company-principles shell content-section" aria-labelledby="principles-title">
         <header>
-          <p class="section-index">02 / Principles</p>
-          <h2 id="principles-title">Operating constraints.</h2>
+          <p class="section-index">{{ ui.company.principles_label }}</p>
+          <h2 id="principles-title">{{ ui.company.principles_title }}</h2>
         </header>
         <ol>
           {% for principle in page.principles %}
@@ -41,9 +41,9 @@
       </section>
 
       <section class="company-fields shell content-section" aria-labelledby="fields-title">
-        <p class="section-index">03 / Fields of work</p>
+        <p class="section-index">{{ ui.company.fields_label }}</p>
         <div>
-          <h2 id="fields-title" data-reveal>From protocol to physical behavior.</h2>
+          <h2 id="fields-title" data-reveal>{{ ui.company.fields_title }}</h2>
           <ul>
             {% for field in page.fields %}<li>{{ field }}</li>{% endfor %}
           </ul>
@@ -51,20 +51,20 @@
       </section>
 
       <section class="company-method shell content-section" aria-labelledby="method-title">
-        <p class="section-index">04 / How we operate</p>
+        <p class="section-index">{{ ui.company.method_label }}</p>
         <div>
-          <h2 id="method-title" data-reveal>Programs, not handoffs.</h2>
+          <h2 id="method-title" data-reveal>{{ ui.company.method_title }}</h2>
           <div class="method-grid">
-            <p>Teams are formed around a system question and stay with it from mathematical model through operational evaluation.</p>
-            <p>We work with organizations responsible for long-lived physical infrastructure. Programs begin with shared failure criteria and end with transfer, documentation, and field evidence.</p>
+            <p>{{ ui.company.method_first }}</p>
+            <p>{{ ui.company.method_second }}</p>
           </div>
         </div>
       </section>
 
       <section class="company-locations shell content-section" aria-labelledby="locations-title">
         <header>
-          <p class="section-index">05 / Selected locations</p>
-          <h2 id="locations-title">Work follows the environment.</h2>
+          <p class="section-index">{{ ui.company.locations_label }}</p>
+          <h2 id="locations-title">{{ ui.company.locations_title }}</h2>
         </header>
         <div class="location-list">
           {% for location in page.locations %}
@@ -78,11 +78,11 @@
       </section>
 
       <section class="company-careers shell content-section" aria-labelledby="careers-title">
-        <p class="section-index">06 / Careers</p>
+        <p class="section-index">{{ ui.company.careers_label }}</p>
         <div>
-          <h2 id="careers-title" data-reveal>Patient engineering. Direct responsibility.</h2>
-          <p>We are interested in engineers and researchers who can move between theory, implementation, and evidence. Current needs change with our field programs; considered introductions are always read.</p>
-          <a class="text-link" href="mailto:work@kucedra.systems?subject=Kucedra%20introduction">Introduce yourself <span aria-hidden="true">→</span></a>
+          <h2 id="careers-title" data-reveal>{{ ui.company.careers_title }}</h2>
+          <p>{{ ui.company.careers_text }}</p>
+          <a class="text-link" href="mailto:work@kucedra.systems?subject=Kucedra%20introduction">{{ ui.company.introduce }} <span aria-hidden="true">→</span></a>
         </div>
       </section>
     </article>

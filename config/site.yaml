@@ -5,18 +5,175 @@ description: Kucedra develops dependable computing, communications, and coordina
 default_site_url: https://kucedra.systems
 language: en
 locale: en_US
+languages:
+  - code: en
+    locale: en_US
+    label: English
+  - code: it
+    locale: it_IT
+    label: Italiano
 contact_email: field@kucedra.systems
 founded: 2021
 locations:
   - Turin
   - Helsinki
   - Mojave
-navigation:
-  - label: Research
-    path: /research/
-  - label: Company
-    path: /company/
-  - label: Journal
-    path: /journal/
-  - label: Contact
-    path: /contact/
+translations:
+  en:
+    tagline: Infrastructure for systems beyond immediate reach.
+    navigation:
+      - label: Research
+        path: /research/
+      - label: Company
+        path: /company/
+      - label: Journal
+        path: /journal/
+      - label: Contact
+        path: /contact/
+    ui:
+      skip_to_content: Skip to content
+      primary: Primary
+      home_label: Kucedra home
+      index: Index
+      main_navigation: Main navigation
+      theme_change: Change color theme
+      theme_current: "Change color theme. Current theme:"
+      theme_title: "Color theme:"
+      theme_auto: Auto
+      theme_automatic: automatic
+      theme_dark: Dark
+      theme_light: Light
+      language: Language
+      change_language: Change language
+      return_to_top: Return to top
+      research:
+        technical_note: Technical note
+        experiment: Experiment
+        state: State
+        related_record: Related record
+        related_records: Related records
+      company:
+        mission_label: 01 / Mission
+        mission_title: Extend the distance at which complex systems can be trusted.
+        principles_label: 02 / Principles
+        principles_title: Operating constraints.
+        fields_label: 03 / Fields of work
+        fields_title: From protocol to physical behavior.
+        method_label: 04 / How we operate
+        method_title: Programs, not handoffs.
+        method_first: Teams are formed around a system question and stay with it from mathematical model through operational evaluation.
+        method_second: We work with organizations responsible for long-lived physical infrastructure. Programs begin with shared failure criteria and end with transfer, documentation, and field evidence.
+        locations_label: 05 / Selected locations
+        locations_title: Work follows the environment.
+        careers_label: 06 / Careers
+        careers_title: Patient engineering. Direct responsibility.
+        careers_text: We are interested in engineers and researchers who can move between theory, implementation, and evidence. Current needs change with our field programs; considered introductions are always read.
+        introduce: Introduce yourself
+      journal:
+        complete_index: Complete index
+        records: records
+        chronology: descending chronology
+      contact:
+        relevant_areas: Relevant areas
+        form_title: Contact Kucedra
+        name: Name
+        email: Email
+        organization: Organization
+        message: Message
+        required: Required
+        optional: Optional
+        message_limit: Required / 4,000 max
+        prepare_email: Prepare email
+        privacy: Your message stays in the browser. Submitting opens your configured email application.
+        invalid: Review the marked fields before continuing.
+        opening: Opening your email application…
+        subject: Field inquiry
+        not_specified: Not specified
+      article:
+        information: Article information
+        journal_name: Kucedra research journal
+        end_record: End of record
+        return_to_journal: Return to journal
+      home:
+        night_sea: NIGHT SEA
+        adaptive: ADAPTIVE
+        swell: SWELL
+  it:
+    tagline: Infrastrutture per sistemi oltre la portata immediata.
+    navigation:
+      - label: Ricerca
+        path: /it/research/
+      - label: Azienda
+        path: /it/company/
+      - label: Diario
+        path: /it/journal/
+      - label: Contatti
+        path: /it/contact/
+    ui:
+      skip_to_content: Vai al contenuto
+      primary: Principale
+      home_label: Home di Kucedra
+      index: Indice
+      main_navigation: Navigazione principale
+      theme_change: Cambia il tema colore
+      theme_current: "Cambia il tema colore. Tema attuale:"
+      theme_title: "Tema colore:"
+      theme_auto: Auto
+      theme_automatic: automatico
+      theme_dark: Scuro
+      theme_light: Chiaro
+      language: Lingua
+      change_language: Cambia lingua
+      return_to_top: Torna all'inizio
+      research:
+        technical_note: Nota tecnica
+        experiment: Esperimento
+        state: Stato
+        related_record: Documento correlato
+        related_records: Documenti correlati
+      company:
+        mission_label: 01 / Missione
+        mission_title: Estendere la distanza entro cui ci si può fidare dei sistemi complessi.
+        principles_label: 02 / Principi
+        principles_title: Vincoli operativi.
+        fields_label: 03 / Ambiti di lavoro
+        fields_title: Dal protocollo al comportamento fisico.
+        method_label: 04 / Come operiamo
+        method_title: Programmi, non passaggi di consegne.
+        method_first: I team si formano attorno a una domanda di sistema e la seguono dal modello matematico fino alla valutazione operativa.
+        method_second: Lavoriamo con organizzazioni responsabili di infrastrutture fisiche di lunga durata. I programmi iniziano da criteri di guasto condivisi e terminano con trasferimento, documentazione e prove sul campo.
+        locations_label: 05 / Sedi selezionate
+        locations_title: Il lavoro segue l'ambiente.
+        careers_label: 06 / Lavora con noi
+        careers_title: Ingegneria paziente. Responsabilità diretta.
+        careers_text: Cerchiamo ingegneri e ricercatori capaci di muoversi tra teoria, implementazione e verifica. Le esigenze cambiano con i programmi sul campo; leggiamo sempre le candidature ragionate.
+        introduce: Presentati
+      journal:
+        complete_index: Indice completo
+        records: documenti
+        chronology: ordine cronologico inverso
+      contact:
+        relevant_areas: Ambiti rilevanti
+        form_title: Contatta Kucedra
+        name: Nome
+        email: Email
+        organization: Organizzazione
+        message: Messaggio
+        required: Obbligatorio
+        optional: Facoltativo
+        message_limit: Obbligatorio / max 4.000
+        prepare_email: Prepara l'email
+        privacy: Il messaggio resta nel browser. L'invio apre l'applicazione email configurata.
+        invalid: Controlla i campi indicati prima di continuare.
+        opening: Apertura dell'applicazione email…
+        subject: Richiesta dal sito
+        not_specified: Non specificata
+      article:
+        information: Informazioni sull'articolo
+        journal_name: Diario di ricerca Kucedra
+        end_record: Fine del documento
+        return_to_journal: Torna al diario
+      home:
+        night_sea: MARE NOTTURNO
+        adaptive: ADATTIVO
+        swell: ONDA

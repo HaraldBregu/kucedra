@@ -12,7 +12,9 @@ export function mountContactForm() {
     event.preventDefault();
     const feedback = form.querySelector("[data-form-feedback]");
     if (!form.reportValidity()) {
-      if (feedback) feedback.textContent = "Review the marked fields before continuing.";
+      if (feedback) {
+        feedback.textContent = form.dataset.feedbackInvalid || "Review the marked fields before continuing.";
+      }
       return;
     }
 
@@ -22,17 +24,17 @@ export function mountContactForm() {
     const organization = cleanHeaderValue(String(data.get("organization") || ""));
     const message = String(data.get("message") || "").trim();
     const recipient = form.action.replace(/^mailto:/, "");
-    const subject = `Field inquiry — ${organization || name}`;
+    const subject = `${form.dataset.subjectLabel || "Field inquiry"} — ${organization || name}`;
     const body = [
       message,
       "",
       "—",
-      `Name: ${name}`,
-      `Email: ${email}`,
-      `Organization: ${organization || "Not specified"}`,
+      `${form.dataset.nameLabel || "Name"}: ${name}`,
+      `${form.dataset.emailLabel || "Email"}: ${email}`,
+      `${form.dataset.organizationLabel || "Organization"}: ${organization || form.dataset.notSpecifiedLabel || "Not specified"}`,
     ].join("\n");
 
-    if (feedback) feedback.textContent = "Opening your email application…";
+    if (feedback) feedback.textContent = form.dataset.feedbackOpening || "Opening your email application…";
     window.location.href = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   });
 }

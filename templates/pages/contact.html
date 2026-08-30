@@ -17,7 +17,7 @@
       </header>
       <section class="contact-layout shell" aria-labelledby="contact-form-title">
         <div class="contact-aside">
-          <p class="section-index">Relevant areas</p>
+          <p class="section-index">{{ ui.contact.relevant_areas }}</p>
           <ul>{% for topic in page.topics %}<li>{{ topic }}</li>{% endfor %}</ul>
           <div class="prose">{{ page.content|safe }}</div>
           <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>
@@ -29,32 +29,39 @@
           method="post"
           enctype="text/plain"
           data-contact-form
+          data-feedback-invalid="{{ ui.contact.invalid }}"
+          data-feedback-opening="{{ ui.contact.opening }}"
+          data-subject-label="{{ ui.contact.subject }}"
+          data-name-label="{{ ui.contact.name }}"
+          data-email-label="{{ ui.contact.email }}"
+          data-organization-label="{{ ui.contact.organization }}"
+          data-not-specified-label="{{ ui.contact.not_specified }}"
           hx-boost="false"
         >
-          <h2 id="contact-form-title" class="sr-only">Contact Kucedra</h2>
+          <h2 id="contact-form-title" class="sr-only">{{ ui.contact.form_title }}</h2>
           <div class="form-field">
-            <label for="contact-name">Name</label>
+            <label for="contact-name">{{ ui.contact.name }}</label>
             <input id="contact-name" name="name" type="text" autocomplete="name" maxlength="120" required>
-            <span class="field-status">Required</span>
+            <span class="field-status">{{ ui.contact.required }}</span>
           </div>
           <div class="form-field">
-            <label for="contact-email">Email</label>
+            <label for="contact-email">{{ ui.contact.email }}</label>
             <input id="contact-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required>
-            <span class="field-status">Required</span>
+            <span class="field-status">{{ ui.contact.required }}</span>
           </div>
           <div class="form-field">
-            <label for="contact-organization">Organization</label>
+            <label for="contact-organization">{{ ui.contact.organization }}</label>
             <input id="contact-organization" name="organization" type="text" autocomplete="organization" maxlength="160">
-            <span class="field-status">Optional</span>
+            <span class="field-status">{{ ui.contact.optional }}</span>
           </div>
           <div class="form-field form-field--message">
-            <label for="contact-message">Message</label>
+            <label for="contact-message">{{ ui.contact.message }}</label>
             <textarea id="contact-message" name="message" rows="6" maxlength="4000" required></textarea>
-            <span class="field-status">Required / 4,000 max</span>
+            <span class="field-status">{{ ui.contact.message_limit }}</span>
           </div>
           <div class="form-actions">
-            <button type="submit">Prepare email <span aria-hidden="true">→</span></button>
-            <p>Your message stays in the browser. Submitting opens your configured email application.</p>
+            <button type="submit">{{ ui.contact.prepare_email }} <span aria-hidden="true">→</span></button>
+            <p>{{ ui.contact.privacy }}</p>
           </div>
           <p class="form-feedback" data-form-feedback aria-live="polite"></p>
         </form>

@@ -88,10 +88,21 @@ function updateThemeLabel() {
   const theme = currentTheme();
   const button = document.querySelector(".theme-toggle");
   if (!button) return;
+  const labels = {
+    auto: button.dataset.themeAutoLabel || "Auto",
+    dark: button.dataset.themeDarkLabel || "Dark",
+    light: button.dataset.themeLightLabel || "Light",
+  };
+  const titleValue = theme === "auto"
+    ? button.dataset.themeAutomaticLabel || "automatic"
+    : labels[theme].toLocaleLowerCase(document.documentElement.lang || undefined);
   const label = button.querySelector(".theme-label");
-  if (label) label.textContent = theme[0].toUpperCase() + theme.slice(1);
-  button.title = `Color theme: ${theme === "auto" ? "automatic" : theme}`;
-  button.setAttribute("aria-label", `Change color theme. Current theme: ${theme}`);
+  if (label) label.textContent = labels[theme];
+  button.title = `${button.dataset.themeTitleLabel || "Color theme:"} ${titleValue}`;
+  button.setAttribute(
+    "aria-label",
+    `${button.dataset.themeCurrentLabel || "Change color theme. Current theme:"} ${labels[theme]}`,
+  );
 }
 
 function setupThemeToggle() {

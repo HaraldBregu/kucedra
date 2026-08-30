@@ -4,276 +4,461 @@ precision highp float;
 precision mediump float;
 #endif
 
-#define WAVE_LAYERS __WAVE_LAYERS__
-
-uniform vec2 u_resolution;
-uniform vec2 u_pointer;
-uniform float u_time;
+uniform vec2 iResolution;
+uniform float iTime;
+uniform float u_waveTime;
+uniform float u_grainTime;
+uniform float u_noiseScale;
+uniform vec4 u_ripples[10];
+uniform int u_rippleCount;
+uniform float u_night;
 uniform sampler2D u_creature;
 
-const float PI = 3.14159265359;
-const float TAU = 6.28318530718;
+// Ocean Weaves by afl_ext (2017-2024), adapted under the MIT License.
+#define PI 3.14159265359
+#define DRAG_MULT 0.38
+#define WATER_DEPTH 1.0
+#define CAMERA_HEIGHT 1.5
+#define CAMERA_PROJECTION_DEPTH 1.5
+#define BASE_CAMERA_TILT 0.14
+#define ITERATIONS_RAYMARCH __ITERATIONS_RAYMARCH__
+#define ITERATIONS_NORMAL __ITERATIONS_NORMAL__
+#define RAYMARCH_STEPS __RAYMARCH_STEPS__
+#define FBM_OCTAVES __FBM_OCTAVES__
+#define NIGHT_EPS 0.001
+
+// Palette sampled from the Kucedra sea-hydra artwork and shared with the site UI.
+const vec3 KUCEDRA_INK = vec3(0.0314, 0.0510, 0.0471);
+const vec3 KUCEDRA_DEEP_WATER = vec3(0.0392, 0.1294, 0.1216);
+const vec3 KUCEDRA_MUTED_TEAL = vec3(0.1882, 0.2824, 0.2627);
+const vec3 KUCEDRA_TEAL = vec3(0.1569, 0.4275, 0.4078);
+const vec3 KUCEDRA_SEA_GLASS = vec3(0.3765, 0.6157, 0.5804);
+const vec3 KUCEDRA_PARCHMENT = vec3(0.8196, 0.7529, 0.6235);
+const vec3 KUCEDRA_BONE = vec3(0.9412, 0.8824, 0.7725);
 
 float hash21(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
 
-float noise2D(vec2 p) {
-  vec2 cell = floor(p);
-  vec2 local = fract(p);
-  local = local * local * (3.0 - 2.0 * local);
-  float a = hash21(cell);
-  float b = hash21(cell + vec2(1.0, 0.0));
-  float c = hash21(cell + vec2(0.0, 1.0));
-  float d = hash21(cell + vec2(1.0, 1.0));
-  return mix(mix(a, b, local.x), mix(c, d, local.x), local.y);
+float noise21(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float a = hash21(i);
+  float b = hash21(i + vec2(1.0, 0.0));
+  float c = hash21(i + vec2(0.0, 1.0));
+  float d = hash21(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
 
 float fbm(vec2 p) {
   float value = 0.0;
-  float amplitude = 0.52;
-  mat2 turn = mat2(0.84, -0.54, 0.54, 0.84);
-  for (int octave = 0; octave < 4; octave++) {
-    value += amplitude * noise2D(p);
-    p = turn * p * 2.03 + vec2(6.7, 3.1);
-    amplitude *= 0.48;
+  float amplitude = 0.5;
+  float frequency = 1.0;
+  for (int i = 0; i < FBM_OCTAVES; i++) {
+    value += amplitude * noise21(p * frequency);
+    frequency *= 2.0;
+    amplitude *= 0.5;
   }
   return value;
 }
 
-vec2 sphericalUv(vec3 direction) {
-  return vec2(
-    atan(direction.x, direction.z) / TAU + 0.5,
-    asin(clamp(direction.y, -1.0, 1.0)) / PI + 0.5
+mat3 createRotationMatrixAxisAngle(vec3 axis, float angle);
+
+vec2 dirToScreenUV(vec3 dir) {
+  vec3 unrotated = createRotationMatrixAxisAngle(
+    vec3(1.0, 0.0, 0.0),
+    -BASE_CAMERA_TILT
+  ) * dir;
+  if (unrotated.z <= 0.0) return vec2(-1.0);
+  vec2 uv = (unrotated.xy / unrotated.z) * CAMERA_PROJECTION_DEPTH;
+  vec2 ndc = uv / vec2(iResolution.x / iResolution.y, 1.0);
+  return ndc * 0.5 + 0.5;
+}
+
+float star(vec2 screenUv, vec2 cellId, vec2 grid) {
+  float rnd = hash21(cellId);
+  if (rnd > 0.8) return 0.0;
+  vec2 starPos = vec2(hash21(cellId + 0.1), hash21(cellId + 0.2));
+  vec2 starUv = (cellId + starPos) / grid;
+  vec2 deltaPx = (screenUv - starUv) * iResolution.xy;
+  float sizePx = 0.25 + hash21(cellId + 0.3) * 0.45;
+  float d = length(deltaPx);
+  float core = smoothstep(sizePx, sizePx * 0.2, d);
+  float flickerPhase = hash21(cellId + 0.4) * 6.28318;
+  float flickerSpeed = 0.2 + hash21(cellId + 0.5) * 0.3;
+  float flickerAmount = mix(0.1, 0.35, hash21(cellId + 0.7));
+  float flicker = mix(
+    1.0 - flickerAmount,
+    1.0 + flickerAmount,
+    0.5 + 0.5 * sin(iTime * flickerSpeed + flickerPhase)
   );
+  float lumens = mix(1.0, 12.0, hash21(cellId + 0.6));
+  float brightness = mix(0.6, 1.4, lumens / 12.0);
+  return core * flicker * brightness;
 }
 
-float starLayer(vec3 direction, float scale, float threshold, float seedOffset) {
-  vec2 grid = sphericalUv(normalize(direction)) * vec2(scale, scale * 0.52);
-  vec2 cell = floor(grid);
-  vec2 local = fract(grid);
-  float seed = hash21(cell + seedOffset);
-  float luminosity = pow(hash21(cell + seedOffset + 29.41), 4.2);
-  vec2 point = vec2(
-    hash21(cell + seedOffset + 3.17),
-    hash21(cell + seedOffset + 11.83)
-  ) * 0.72 + 0.14;
-  float distanceToStar = length(local - point);
-  float size = mix(0.006, 0.033, luminosity);
-  float core = 1.0 - smoothstep(size, size * 2.2, distanceToStar);
-  float pinHalo = (1.0 - smoothstep(size * 2.0, size * 7.5, distanceToStar));
-  pinHalo *= step(0.92, luminosity) * 0.16;
-  float lowAltitude = 1.0 - smoothstep(0.08, 0.62, direction.y);
-  float twinkleDepth = mix(0.045, 0.24, lowAltitude) * (1.0 - luminosity * 0.34);
-  float twinkle = 1.0 - twinkleDepth * (0.5 + 0.5 * sin(u_time * (0.72 + seed * 1.9) + seed * TAU));
-  float intensity = mix(0.16, 1.0, luminosity);
-  return (core + pinHalo) * step(threshold, seed) * twinkle * intensity;
+vec2 wavedx(vec2 position, vec2 direction, float frequency, float timeshift) {
+  float x = dot(direction, position) * frequency + timeshift;
+  float wave = exp(sin(x) - 1.0);
+  float dx = wave * cos(x);
+  return vec2(wave, -dx);
 }
 
-float galacticBand(vec3 direction) {
-  vec3 planeNormal = normalize(vec3(0.56, 0.71, -0.42));
-  float planeDistance = abs(dot(normalize(direction), planeNormal));
-  return exp(-planeDistance * planeDistance * 48.0);
-}
+float getripples(vec2 position) {
+  float rippleSum = 0.0;
+  for (int i = 0; i < 10; i++) {
+    if (i >= u_rippleCount) break;
+    vec4 ripple = u_ripples[i];
+    float age = u_waveTime - ripple.z;
+    if (age < 0.0 || age > 12.0) continue;
 
-float galacticHaze(vec3 direction, float band) {
-  vec2 uv = sphericalUv(direction) * vec2(13.0, 7.0);
-  float broadDust = noise2D(uv + vec2(3.7, 8.2));
-  float fineDust = noise2D(uv * 2.83 + vec2(12.1, 4.6));
-  float dust = broadDust * 0.68 + fineDust * 0.32;
-  float darkLane = smoothstep(0.48, 0.76, noise2D(uv * vec2(1.7, 0.82) + vec2(1.4, 9.8)));
-  return band * (0.006 + dust * 0.022) * (1.0 - darkLane * 0.48);
-}
-
-float stars(vec3 direction, float band) {
-  float field = starLayer(direction, 104.0, 0.925, 2.4) * 0.5;
-  field += starLayer(direction, 183.0, 0.962, 17.9) * 0.42;
-  field += starLayer(direction, 296.0, 0.982, 41.7) * mix(0.2, 0.62, band);
-  float atmosphericExtinction = smoothstep(0.015, 0.2, direction.y);
-  return field * atmosphericExtinction;
-}
-
-float skyLuminance(vec3 ray, vec3 moonDirection) {
-  ray = normalize(ray);
-  float elevation = clamp(ray.y * 1.3 + 0.04, 0.0, 1.0);
-  float sky = mix(0.13, 0.018, pow(elevation, 0.48));
-
-  vec2 cloudUv = vec2(atan(ray.x, ray.z) * 1.25, ray.y * 3.4);
-  cloudUv += vec2(u_time * 0.0035, -u_time * 0.0004);
-  float cloudBase = fbm(cloudUv * 1.16 + vec2(2.4, 8.1));
-  float cloudDetail = noise2D(cloudUv * 4.7 + vec2(-3.6, 1.4));
-  float cloud = smoothstep(0.53, 0.81, cloudBase * 0.84 + cloudDetail * 0.18);
-  cloud *= smoothstep(0.0, 0.32, ray.y);
-  float cirrusNoise = noise2D(cloudUv * vec2(3.2, 0.74) + vec2(u_time * 0.012, 5.3));
-  float cirrus = smoothstep(0.66, 0.91, cirrusNoise) * smoothstep(0.08, 0.42, ray.y);
-  sky = mix(sky, 0.045 + elevation * 0.015, cloud * 0.58);
-  sky += cirrus * 0.012;
-
-  float band = galacticBand(ray);
-  float cloudOcclusion = clamp(cloud * 0.88 + cirrus * 0.4, 0.0, 0.94);
-  sky += galacticHaze(ray, band) * (1.0 - cloudOcclusion * 0.8);
-  sky += stars(ray, band) * (1.0 - cloudOcclusion);
-  sky += exp(-abs(ray.y) * 18.0) * 0.014;
-
-  float towardMoon = max(dot(ray, moonDirection), 0.0);
-  float halo = (pow(towardMoon, 72.0) * 0.13 + pow(towardMoon, 14.0) * 0.012) * (1.0 - cloud * 0.52);
-  sky += halo;
-
-  vec3 moonRight = normalize(cross(vec3(0.0, 1.0, 0.0), moonDirection));
-  vec3 moonUp = normalize(cross(moonDirection, moonRight));
-  vec2 moonUv = vec2(dot(ray, moonRight), dot(ray, moonUp)) / 0.022;
-  float moonRadius = length(moonUv);
-  float moonDisk = 1.0 - smoothstep(0.96, 1.02, moonRadius);
-  float lunarNoise = noise2D(moonUv * 3.8 + vec2(4.2, 7.1));
-  float craterA = 1.0 - smoothstep(0.12, 0.18, length(moonUv - vec2(-0.26, 0.18)));
-  float craterB = 1.0 - smoothstep(0.09, 0.15, length(moonUv - vec2(0.31, -0.24)));
-  float craterC = 1.0 - smoothstep(0.055, 0.1, length(moonUv - vec2(0.12, 0.38)));
-  float lunarLimb = sqrt(max(0.0, 1.0 - moonRadius * moonRadius));
-  float moonSurface = 0.72 + lunarNoise * 0.12 + lunarLimb * 0.12;
-  moonSurface -= craterA * 0.12 + craterB * 0.09 + craterC * 0.07;
-  sky = mix(sky, clamp(moonSurface, 0.54, 0.94), moonDisk * (0.94 - cloud * 0.26));
-  return sky;
-}
-
-float waveHeight(vec2 position) {
-  vec2 p = position * 0.36;
-  float wave = 0.0;
-  float amplitude = 0.34;
-  float speed = 0.68;
-  mat2 turn = mat2(0.81, -0.59, 0.59, 0.81);
-
-  for (int layer = 0; layer < WAVE_LAYERS; layer++) {
-    float phase = p.x + sin(p.y * 0.72) * 0.48 + u_time * speed;
-    float primary = sin(phase);
-    float choppy = primary + sin(phase * 2.0 + 0.42) * 0.19;
-    wave += choppy * amplitude;
-    p = turn * p * 1.68 + vec2(1.7, -0.9);
-    amplitude *= 0.52;
-    speed *= 1.19;
+    float distanceFromRipple = length(position - ripple.xy);
+    float phase = distanceFromRipple * 4.0 - age * 3.2;
+    float envelope = exp(-0.45 * age) * exp(-distanceFromRipple * 0.16);
+    float fadeIn = smoothstep(0.0, 0.3, age);
+    rippleSum += ripple.w * envelope * fadeIn * sin(phase);
   }
-  return wave;
+  return rippleSum;
 }
 
-vec3 waterNormal(vec2 position, float distanceFromCamera) {
-  float epsilon = 0.045 + min(distanceFromCamera, 90.0) * 0.0012;
-  float center = waveHeight(position);
-  float xHeight = waveHeight(position + vec2(epsilon, 0.0));
-  float zHeight = waveHeight(position + vec2(0.0, epsilon));
-  vec3 normal = normalize(vec3(center - xHeight, epsilon * 1.24, center - zHeight));
+float getwaves_base(vec2 position, int iterations) {
+  float wavePhaseShift = length(position) * 0.1;
+  vec2 swellDir = normalize(vec2(-0.25, 1.0));
+  float swellBias = 0.35;
+  float iter = 0.0;
+  float frequency = 1.0;
+  float timeMultiplier = 2.0;
+  float weight = 1.0;
+  float sumOfValues = 0.0;
+  float sumOfWeights = 0.0;
 
-  float detailFade = 1.0 - smoothstep(14.0, 105.0, distanceFromCamera);
-  vec2 microPosition = position * 2.65;
-  vec2 microSlope = vec2(
-    sin(microPosition.x * 1.13 + microPosition.y * 0.37 + u_time * 1.42),
-    sin(microPosition.y * 0.91 - microPosition.x * 0.43 - u_time * 1.17)
+  for (int i = 0; i < 16; i++) {
+    if (i >= iterations) break;
+    vec2 direction = normalize(mix(vec2(sin(iter), cos(iter)), swellDir, swellBias));
+    vec2 result = wavedx(
+      position,
+      direction,
+      frequency,
+      u_waveTime * timeMultiplier + wavePhaseShift
+    );
+    position += direction * result.y * weight * DRAG_MULT;
+    sumOfValues += result.x * weight;
+    sumOfWeights += weight;
+    weight = mix(weight, 0.0, 0.2);
+    frequency *= 1.18;
+    timeMultiplier *= 1.07;
+    iter += 1232.399963;
+  }
+
+  float baseWaves = sumOfValues / sumOfWeights;
+  float swellPhase = dot(position, swellDir) * 0.18 - u_waveTime * 0.08;
+  float swell = sin(swellPhase);
+  vec2 cameraPos = vec2(u_waveTime * 0.2, 1.0);
+  float swellFade = smoothstep(28.0, 4.0, length(position - cameraPos));
+  return baseWaves + swell * swellFade * 0.35;
+}
+
+float getwaves(vec2 position, int iterations) {
+  return getwaves_base(position, iterations) + getripples(position);
+}
+
+float raymarchwater(vec3 camera, vec3 start, vec3 end, float depth) {
+  vec3 position = start;
+  vec3 direction = normalize(end - start);
+  for (int i = 0; i < RAYMARCH_STEPS; i++) {
+    float height = getwaves(position.xz, ITERATIONS_RAYMARCH) * depth - depth;
+    if (height + 0.01 > position.y) return distance(position, camera);
+    position += direction * (position.y - height);
+  }
+  return distance(start, camera);
+}
+
+vec3 waterNormal(vec2 position, float epsilon, float depth) {
+  vec2 offset = vec2(epsilon, 0.0);
+  float height = getwaves(position, ITERATIONS_NORMAL) * depth;
+  vec3 center = vec3(position.x, height, position.y);
+  return normalize(
+    cross(
+      center - vec3(
+        position.x - epsilon,
+        getwaves(position - offset, ITERATIONS_NORMAL) * depth,
+        position.y
+      ),
+      center - vec3(
+        position.x,
+        getwaves(position + offset.yx, ITERATIONS_NORMAL) * depth,
+        position.y + epsilon
+      )
+    )
   );
-  microSlope += vec2(
-    sin(microPosition.x * 2.31 - microPosition.y * 0.19 - u_time * 1.86),
-    sin(microPosition.y * 2.07 + microPosition.x * 0.24 + u_time * 1.64)
-  ) * 0.42;
-  normal = normalize(normal + vec3(microSlope.x, 0.0, microSlope.y) * detailFade * 0.075);
-  return normal;
+}
+
+mat3 createRotationMatrixAxisAngle(vec3 axis, float angle) {
+  float s = sin(angle);
+  float c = cos(angle);
+  float oc = 1.0 - c;
+  return mat3(
+    oc * axis.x * axis.x + c,
+    oc * axis.x * axis.y - axis.z * s,
+    oc * axis.z * axis.x + axis.y * s,
+    oc * axis.x * axis.y + axis.z * s,
+    oc * axis.y * axis.y + c,
+    oc * axis.y * axis.z - axis.x * s,
+    oc * axis.z * axis.x - axis.y * s,
+    oc * axis.y * axis.z + axis.x * s,
+    oc * axis.z * axis.z + c
+  );
+}
+
+vec3 getRay(vec2 fragCoord) {
+  vec2 uv = ((fragCoord / iResolution) * 2.0 - 1.0)
+    * vec2(iResolution.x / iResolution.y, 1.0);
+  vec3 projection = normalize(vec3(uv.x, uv.y, CAMERA_PROJECTION_DEPTH));
+  return createRotationMatrixAxisAngle(
+    vec3(1.0, 0.0, 0.0),
+    BASE_CAMERA_TILT
+  ) * projection;
+}
+
+float intersectPlane(vec3 origin, vec3 direction, vec3 point, vec3 normal) {
+  return clamp(
+    dot(point - origin, normal) / dot(direction, normal),
+    -1.0,
+    9991999.0
+  );
+}
+
+vec3 extraCheapAtmosphere(vec3 rayDirection, vec3 sunDirection) {
+  float horizon = 1.0 / (rayDirection.y + 0.1);
+  float sunElevation = 1.0 / (sunDirection.y * 11.0 + 1.0);
+  float raySun = pow(abs(dot(sunDirection, rayDirection)), 2.0);
+  vec3 sunColor = mix(
+    vec3(1.0),
+    max(vec3(0.0), vec3(1.0) - vec3(5.5, 13.0, 22.4) / 22.4),
+    sunElevation
+  );
+  vec3 blueSky = vec3(12.0, 12.0, 13.0) / 22.4 * sunColor;
+  vec3 atmosphere = max(
+    vec3(0.0),
+    blueSky - vec3(12.0, 12.0, 13.0)
+      * 0.002
+      * (horizon - 6.0 * sunDirection.y * sunDirection.y)
+  );
+  atmosphere *= horizon * (0.24 + raySun * 0.24);
+  return atmosphere * (1.0 + pow(1.0 - rayDirection.y, 3.0));
+}
+
+vec3 getSunDirection() {
+  return normalize(vec3(-0.0773502691896258, 0.6, 0.5773502691896258));
+}
+
+vec3 getDaySky(vec3 direction) {
+  return extraCheapAtmosphere(direction, getSunDirection()) * 0.5;
+}
+
+vec2 skyUV(vec3 direction) {
+  float u = atan(direction.z, direction.x) / (2.0 * PI) + 0.5;
+  float v = clamp(direction.y * 0.5 + 0.5, 0.0, 1.0);
+  return vec2(u, v);
+}
+
+vec3 getNightSky(vec3 direction) {
+  vec2 uv = skyUV(direction);
+  vec3 color = mix(
+    KUCEDRA_DEEP_WATER,
+    KUCEDRA_INK,
+    uv.y
+  );
+
+  vec2 screenUv = dirToScreenUV(direction);
+  if (
+    screenUv.x >= 0.0
+    && screenUv.x <= 1.0
+    && screenUv.y >= 0.35
+    && screenUv.y <= 1.0
+  ) {
+    vec2 grid = vec2(40.0, 30.0);
+    vec2 baseCell = floor(screenUv * grid);
+    float stars = 0.0;
+    for (int y = -1; y <= 1; y++) {
+      for (int x = -1; x <= 1; x++) {
+        vec2 cell = baseCell + vec2(float(x), float(y));
+        if (cell.y < 0.0 || cell.y >= grid.y) continue;
+        cell.x = mod(cell.x + grid.x, grid.x);
+        stars += star(screenUv, cell, grid);
+      }
+    }
+    color += KUCEDRA_BONE
+      * stars
+      * smoothstep(0.35, 0.55, screenUv.y);
+  }
+  return color;
+}
+
+vec3 acesTonemap(vec3 color) {
+  mat3 m1 = mat3(
+    0.59719, 0.07600, 0.02840,
+    0.35458, 0.90834, 0.13383,
+    0.04823, 0.01566, 0.83777
+  );
+  mat3 m2 = mat3(
+    1.60475, -0.10208, -0.00327,
+    -0.53108, 1.10813, -0.07276,
+    -0.07367, -0.00605, 1.07602
+  );
+  vec3 value = m1 * color;
+  vec3 numerator = value * (value + 0.0245786) - 0.000090537;
+  vec3 denominator = value * (0.983729 * value + 0.4329510) + 0.238081;
+  return pow(
+    clamp(m2 * (numerator / denominator), 0.0, 1.0),
+    vec3(1.0 / 2.2)
+  );
+}
+
+vec3 kucedraRamp(
+  float luminance,
+  vec3 shadow,
+  vec3 low,
+  vec3 middle,
+  vec3 highlight
+) {
+  vec3 color = mix(shadow, low, smoothstep(0.0, 0.28, luminance));
+  color = mix(color, middle, smoothstep(0.24, 0.68, luminance));
+  return mix(color, highlight, smoothstep(0.62, 1.0, luminance));
+}
+
+vec4 applyFilmGrain(vec3 color, vec2 fragCoord) {
+  float luminance = dot(color, vec3(0.299, 0.587, 0.114));
+  vec2 uv = fragCoord * u_noiseScale / iResolution;
+  float seed = dot(uv, vec2(12.9898, 78.233));
+  float grain = fract(sin(seed) * 43758.5453 + u_grainTime * 1.5) - 0.5;
+  luminance = clamp(
+    luminance + grain * mix(0.035, 0.018, u_night),
+    0.0,
+    1.0
+  );
+
+  vec3 dayColor = kucedraRamp(
+    luminance,
+    KUCEDRA_MUTED_TEAL,
+    KUCEDRA_SEA_GLASS,
+    KUCEDRA_PARCHMENT,
+    KUCEDRA_BONE
+  );
+  vec3 nightColor = kucedraRamp(
+    luminance,
+    KUCEDRA_INK,
+    KUCEDRA_DEEP_WATER,
+    KUCEDRA_TEAL,
+    KUCEDRA_BONE
+  );
+  return vec4(mix(dayColor, nightColor, u_night), 1.0);
+}
+
+vec3 skyColor(vec3 direction) {
+  float horizonFactor = smoothstep(0.02, 0.25, direction.y);
+  float nightBlend = pow(u_night, mix(0.35, 1.0, horizonFactor));
+  if (u_night <= NIGHT_EPS) return getDaySky(direction);
+  if (u_night >= 1.0 - NIGHT_EPS) return getNightSky(direction);
+  return mix(getDaySky(direction), getNightSky(direction), nightBlend);
+}
+
+vec3 renderScene(vec2 fragCoord) {
+  vec3 ray = getRay(fragCoord);
+  if (ray.y >= 0.0) return acesTonemap(skyColor(ray) * 2.0);
+
+  vec3 origin = vec3(u_waveTime * 0.2, CAMERA_HEIGHT, 1.0);
+  float highPlaneHit = intersectPlane(
+    origin,
+    ray,
+    vec3(0.0),
+    vec3(0.0, 1.0, 0.0)
+  );
+  float lowPlaneHit = intersectPlane(
+    origin,
+    ray,
+    vec3(0.0, -WATER_DEPTH, 0.0),
+    vec3(0.0, 1.0, 0.0)
+  );
+  vec3 highHitPosition = origin + ray * highPlaneHit;
+  vec3 lowHitPosition = origin + ray * lowPlaneHit;
+  float distanceToWater = raymarchwater(
+    origin,
+    highHitPosition,
+    lowHitPosition,
+    WATER_DEPTH
+  );
+  vec3 waterHitPosition = origin + ray * distanceToWater;
+
+  float epsilon = max(0.01, distanceToWater * 0.004);
+  vec3 normal = waterNormal(waterHitPosition.xz, epsilon, WATER_DEPTH);
+  float distanceBlend = min(1.0, sqrt(distanceToWater * 0.01) * 1.1);
+  normal = mix(normal, vec3(0.0, 1.0, 0.0), 0.8 * distanceBlend);
+
+  float fresnelSharp = 0.04 + 0.96 * pow(
+    1.0 - max(0.0, dot(-normal, ray)),
+    5.0
+  );
+  float fresnelFlat = 0.04 + 0.96 * pow(
+    1.0 - max(0.0, dot(vec3(0.0, 1.0, 0.0), -ray)),
+    5.0
+  );
+  float fresnel = mix(fresnelSharp, fresnelFlat, distanceBlend);
+
+  vec3 reflectionDirection = normalize(reflect(ray, normal));
+  reflectionDirection.y = abs(reflectionDirection.y);
+  vec3 reflection = skyColor(reflectionDirection);
+  vec3 scatteringBase = mix(
+    KUCEDRA_TEAL,
+    KUCEDRA_DEEP_WATER,
+    u_night
+  );
+  vec3 scattering = scatteringBase * (
+    0.2 + (waterHitPosition.y + WATER_DEPTH) / WATER_DEPTH
+  );
+  vec3 color = fresnel * reflection + scattering;
+
+  vec3 fogColor = mix(
+    KUCEDRA_PARCHMENT,
+    KUCEDRA_INK,
+    u_night
+  );
+  float fogAmount = 1.0 - exp(-distanceToWater * 0.02);
+  color = mix(color, fogColor, fogAmount);
+  return acesTonemap(color * mix(1.4, 1.9, u_night));
 }
 
 void main() {
-  vec2 frag = gl_FragCoord.xy;
-  vec2 screen = (2.0 * frag - u_resolution.xy) / u_resolution.y;
-  vec2 pointer = (u_pointer - 0.5) * vec2(1.0, 0.65);
+  vec2 fragCoord = gl_FragCoord.xy;
+  vec4 scene = applyFilmGrain(renderScene(fragCoord), fragCoord);
 
-  vec3 cameraOrigin = vec3(pointer.x * 0.26, 1.62 + pointer.y * 0.06, -3.5);
-  vec3 cameraTarget = vec3(pointer.x * 0.82, 2.75 + pointer.y * 0.1, 8.0);
-  vec3 forward = normalize(cameraTarget - cameraOrigin);
-  vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), forward));
-  vec3 up = cross(forward, right);
-  vec3 ray = normalize(forward * 1.68 + right * screen.x + up * screen.y);
-
-  vec3 moonDirection = normalize(vec3(0.24, 0.34, 0.91));
-  float luminance = skyLuminance(ray, moonDirection);
-  float waterMask = 0.0;
-
-  if (ray.y < -0.002) {
-    waterMask = 1.0;
-    float travel = clamp(-cameraOrigin.y / ray.y, 0.0, 320.0);
-    vec3 surfacePosition = cameraOrigin + ray * travel;
-    for (int intersection = 0; intersection < 3; intersection++) {
-      float surfaceHeight = waveHeight(surfacePosition.xz) * 0.18;
-      travel = clamp((surfaceHeight - cameraOrigin.y) / ray.y, 0.0, 320.0);
-      surfacePosition = cameraOrigin + ray * travel;
-    }
-    vec3 normal = waterNormal(surfacePosition.xz, travel);
-    vec3 reflectedRay = normalize(reflect(ray, normal));
-    reflectedRay.y = abs(reflectedRay.y);
-
-    float facing = clamp(dot(-ray, normal), 0.0, 1.0);
-    float fresnel = 0.08 + 0.92 * pow(1.0 - facing, 4.0);
-    float reflection = skyLuminance(reflectedRay, moonDirection);
-    float deepWater = mix(0.012, 0.038, fresnel);
-    luminance = deepWater + reflection * (0.42 + fresnel * 0.58);
-
-    float moonAlignment = max(dot(reflectedRay, moonDirection), 0.0);
-    float moonGlint = pow(moonAlignment, 460.0);
-    float facetNoise = noise2D(surfacePosition.xz * 2.7 + vec2(u_time * 0.16, -u_time * 0.07));
-    float brokenLight = 0.2 + pow(facetNoise, 2.8) * 0.8;
-    luminance += moonGlint * brokenLight * (0.3 + fresnel * 0.66);
-
-    float pixelSeed = hash21(floor(frag * 0.5) + floor(u_time * 7.0));
-    float pixelPath = pow(moonAlignment, 52.0) * (1.0 - smoothstep(38.0, 180.0, travel));
-    float pixelGlint = step(0.988, pixelSeed) * pixelPath;
-    luminance += pixelGlint * (0.1 + fresnel * 0.16);
-
-    float crest = pow(clamp(1.0 - normal.y, 0.0, 1.0), 3.2);
-    luminance += crest * (0.035 + fresnel * 0.045);
-
-    float displacedHeight = waveHeight(surfacePosition.xz);
-    float crestEdge = smoothstep(0.34, 0.58, displacedHeight) * (1.0 - smoothstep(0.58, 0.94, normal.y));
-    crestEdge *= 1.0 - smoothstep(16.0, 92.0, travel);
-    luminance += crestEdge * 0.032;
-
-    float distanceHaze = smoothstep(18.0, 175.0, travel);
-    luminance = mix(luminance, 0.105, distanceHaze * 0.54);
-  }
-
-  float horizonBand = exp(-abs(ray.y) * 26.0);
-  float hazeVariation = noise2D(vec2(screen.x * 1.6 + u_time * 0.006, 4.3));
-  luminance = mix(luminance, 0.13 + hazeVariation * 0.018, horizonBand * 0.24);
-
-  float grain = hash21(frag + fract(u_time) * 173.0) - 0.5;
-  luminance += grain * 0.009;
-  float vignette = smoothstep(1.5, 0.18, length(screen * vec2(0.64, 0.88)));
-  luminance *= 0.71 + vignette * 0.29;
-  luminance = 1.0 - exp(-max(luminance, 0.0) * 1.3);
-  luminance = pow(luminance, 0.92);
-
-  vec3 inkBlack = vec3(0.018, 0.031, 0.029);
-  vec3 nightTeal = vec3(0.075, 0.16, 0.15);
-  vec3 deepWaterTeal = vec3(0.025, 0.09, 0.084);
-  vec3 oxidizedTeal = vec3(0.13, 0.36, 0.335);
-  vec3 parchment = vec3(0.91, 0.84, 0.72);
-
-  float midtone = smoothstep(0.015, 0.3, luminance);
-  float highlight = smoothstep(0.24, 0.64, luminance);
-  vec3 skyColor = mix(inkBlack, nightTeal, midtone);
-  skyColor = mix(skyColor, parchment, highlight);
-  vec3 waterColor = mix(deepWaterTeal, oxidizedTeal, midtone);
-  waterColor = mix(waterColor, parchment, highlight * 0.86);
-
-  vec3 sceneColor = mix(skyColor, waterColor, waterMask);
-  vec2 viewportUv = frag / u_resolution;
-  float viewportAspect = u_resolution.x / u_resolution.y;
-  float creatureHeight = mix(0.34, 0.48, smoothstep(0.72, 1.25, viewportAspect));
+  vec2 viewportUv = fragCoord / iResolution;
+  float viewportAspect = iResolution.x / iResolution.y;
+  float creatureHeight = mix(
+    0.34,
+    0.48,
+    smoothstep(0.72, 1.25, viewportAspect)
+  );
   float creatureWidth = creatureHeight * 1.5 / viewportAspect;
-  float creatureBase = 0.335 + sin(u_time * 0.62) * 0.003;
-  vec2 creatureOrigin = vec2(0.5 - creatureWidth * 0.5, creatureBase);
-  vec2 creatureUv = (viewportUv - creatureOrigin) / vec2(creatureWidth, creatureHeight);
-  float creatureBounds = step(0.0, creatureUv.x) * step(creatureUv.x, 1.0);
-  creatureBounds *= step(0.0, creatureUv.y) * step(creatureUv.y, 1.0);
+  float creatureBase = 0.31 + sin(u_waveTime * 0.62) * 0.003;
+  vec2 creatureOrigin = vec2(
+    0.5 - creatureWidth * 0.5,
+    creatureBase
+  );
+  vec2 creatureUv = (viewportUv - creatureOrigin)
+    / vec2(creatureWidth, creatureHeight);
+  float creatureBounds = step(0.0, creatureUv.x)
+    * step(creatureUv.x, 1.0)
+    * step(0.0, creatureUv.y)
+    * step(creatureUv.y, 1.0);
   vec4 creature = texture2D(u_creature, creatureUv);
   float creatureWaterline = smoothstep(0.015, 0.1, creatureUv.y);
-  float creatureAlpha = creature.a * creatureBounds * creatureWaterline * 0.96;
-  creature.rgb *= mix(0.88, 1.0, smoothstep(0.15, 0.88, creatureUv.y));
-  sceneColor = mix(sceneColor, creature.rgb, creatureAlpha);
+  float creatureAlpha = creature.a
+    * creatureBounds
+    * creatureWaterline
+    * 0.96;
+  scene.rgb = mix(scene.rgb, creature.rgb, creatureAlpha);
 
-  gl_FragColor = vec4(sceneColor, 1.0);
+  gl_FragColor = vec4(scene.rgb, 1.0);
 }

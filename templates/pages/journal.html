@@ -17,8 +17,8 @@
       </header>
       <section class="journal-archive shell" aria-labelledby="archive-title">
         <div class="archive-heading">
-          <h2 id="archive-title" class="eyebrow">Complete index</h2>
-          <p>{{ journal|length }} records / descending chronology</p>
+          <h2 id="archive-title" class="eyebrow">{{ ui.journal.complete_index }}</h2>
+          <p>{{ journal|length }} {{ ui.journal.records }} / {{ ui.journal.chronology }}</p>
         </div>
         <div class="journal-index journal-index--archive">
           {% for article in journal %}

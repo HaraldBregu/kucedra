@@ -74,6 +74,11 @@ function pageOutputPath(route, metadata) {
   return route === "/" ? "index.html" : path.join(route.replace(/^\/+|\/+$/g, ""), "index.html");
 }
 
+function localizedRoute(route, language, defaultLanguage) {
+  if (language === defaultLanguage) return route;
+  return route === "/" ? `/${language}/` : `/${language}${route}`;
+}
+
 async function collectPages() {
   const sourceFiles = await walk(CONTENT_DIR, (filePath) => filePath.endsWith(".md"));
   const pages = [];
@@ -203,11 +208,25 @@ export async function renderSite() {
   const site = await readYaml(path.join(ROOT, "config", "site.yaml"));
   const context = createBuildContext(site);
   const pages = await collectPages();
-  const journal = pages
-    .filter((page) => page.kind === "article")
-    .sort((left, right) => String(right.date).localeCompare(String(left.date)));
-  const research = pages.find((page) => page.kind === "research");
-  if (!research) throw new Error("The research page is required");
+  const languages = site.languages?.length
+    ? site.languages
+    : [{ code: site.language, locale: site.locale, label: site.language }];
+  const languageCodes = new Set(languages.map((language) => language.code));
+  const translationMap = new Map();
+
+  for (const page of pages) {
+    page.language ||= site.language;
+    page.translation_key ||= page.route;
+    if (!languageCodes.has(page.language)) throw new Error(`Unsupported page language: ${page.language}`);
+    const translationId = `${page.translation_key}:${page.language}`;
+    if (translationMap.has(translationId)) throw new Error(`Duplicate translation: ${translationId}`);
+    translationMap.set(translationId, page);
+  }
+
+  for (const language of languages) {
+    if (!site.translations?.[language.code]) throw new Error(`Missing site translation: ${language.code}`);
+    if (!translationMap.has(`/:${language.code}`)) throw new Error(`Missing homepage translation: ${language.code}`);
+  }
 
   await fs.rm(STAGING_DIR, { force: true, recursive: true });
   await fs.mkdir(STAGING_DIR, { recursive: true });
@@ -215,12 +234,39 @@ export async function renderSite() {
 
   const environment = createTemplateEnvironment();
   const builtAt = new Date().toISOString();
-  const routeMap = Object.fromEntries(pages.map((page) => [page.route, page]));
 
   for (const page of pages) {
+    const language = languages.find((item) => item.code === page.language);
+    const translation = site.translations[page.language];
+    const localizedSite = {
+      ...site,
+      language: language.code,
+      locale: language.locale,
+      tagline: translation.tagline,
+      navigation: translation.navigation,
+    };
+    const localizedPages = pages.filter((item) => item.language === page.language);
+    const journal = localizedPages
+      .filter((item) => item.kind === "article")
+      .sort((left, right) => String(right.date).localeCompare(String(left.date)));
+    const research = localizedPages.find((item) => item.kind === "research");
+    if (!research) throw new Error(`The research page is required for ${page.language}`);
+    const routeMap = Object.fromEntries(localizedPages.map((item) => [item.route, item]));
+    const languageOptions = languages.map((item) => {
+      const translatedPage = translationMap.get(`${page.translation_key}:${item.code}`)
+        || translationMap.get(`/:${item.code}`);
+      return {
+        ...item,
+        current: item.code === page.language,
+        route: translatedPage.route,
+        href: context.urlFor(translatedPage.route),
+        absolute_href: context.absoluteUrl(translatedPage.route),
+      };
+    });
     const canonical = context.absoluteUrl(page.route);
     const html = environment.render(page.template || "page.html", {
-      site,
+      site: localizedSite,
+      ui: translation.ui,
       page,
       pages,
       journal,
@@ -230,8 +276,10 @@ export async function renderSite() {
       canonical,
       built_at: builtAt,
       build_year: builtAt.slice(0, 4),
-      structured_data: JSON.stringify(structuredDataFor(page, site, context, canonical)),
+      language_options: languageOptions,
+      structured_data: JSON.stringify(structuredDataFor(page, localizedSite, context, canonical)),
       url_for: context.urlFor,
+      localized_url_for: (requestPath) => context.urlFor(localizedRoute(requestPath, page.language, site.language)),
       absolute_url: context.absoluteUrl,
     });
     const destination = path.join(STAGING_DIR, page.output_path);

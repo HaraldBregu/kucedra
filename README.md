@@ -88,33 +88,34 @@ Page copy and structured page data live in YAML front matter and Markdown. Add a
 journal record beneath `content/journal/` with `kind: article`; the journal index,
 sitemap, metadata, and route are generated automatically.
 
+English pages use the root routes and Italian translations mirror them beneath
+`content/it/`. Italian front matter uses the English route as `translation_key`,
+which lets the footer language selector switch to the equivalent page. Shared
+navigation and interface copy for both locales lives in `config/site.yaml`.
+
 ## Shader architecture
 
-The homepage renders a full-screen native WebGL shader. Its fragment shader
-builds a displaced night ocean from choppy directional waves, distance-faded
-micro-ripples, crest edges, and pixel-scale moon glints. The moving surface
-reflects magnitude-varied stars, galactic dust, a textured moon, layered cloud,
-and horizon airglow. A three-headed engraved sea hydra rises through the water in
-an ink-black, aged-parchment, and oxidized-teal palette shared by the interface,
-live shader, and reduced-motion fallback. The live scene uploads the transparent
-hydra as a WebGL texture and composites its centered, responsive placement in the
-fragment shader. Pointer input adds camera parallax without moving the interface
-content.
+The homepage renders a full-screen native WebGL ocean adapted from the Earendil
+background renderer. Its fragment shader ray-marches a woven wave field, derives
+surface normals for reflected day/night skies, adds distance fog and film grain,
+and projects click-created ripples into water-space coordinates. A three-headed
+engraved sea hydra remains Kucedra-specific: it is uploaded as a WebGL texture and
+composited into the final GLSL pass above the animated waterline.
 
-There are three compiled variants: REALTIME (4 wave layers), REFINED (5), and
-CINEMATIC (6). The renderer selects a starting profile from viewport and device
-capability, samples frame rate, and recompiles downward or upward when sustained
-performance crosses conservative thresholds. Resolution scale changes with each
-profile. Rendering pauses in background tabs and GPU resources are released after
-navigating away. Reduced-motion users receive the static CSS night-ocean scene
-instead.
+There are three compiled variants: REALTIME, REFINED, and CINEMATIC. Each changes
+render resolution, ray-march steps, wave-normal iterations, and sky-noise octaves.
+The renderer starts at full quality, samples sustained frame rate, and recompiles
+up or down across conservative thresholds. Rendering pauses in background tabs,
+GPU resources are released after navigating away, and reduced-motion preferences
+ease the WebGL wave clock down to 15% speed without switching to a separate CSS
+animation. The site theme cross-fades the shader between its day and night skies.
 
 ## Performance notes
 
 - No webfonts, image frameworks, runtime template code, or component library.
 - The small HTMX runtime is self-hosted; the page does not depend on a CDN.
-- The shader uses one plane, capped pixel ratios, compile-time terrain step counts,
-  tab visibility pausing, and no texture downloads or framebuffer passes.
+- The shader uses one full-screen plane, reduced internal resolution, compile-time
+  ray-march counts, tab visibility pausing, and no framebuffer passes.
 - The OpenGraph raster is excluded from page rendering; the in-page texture is a
   tiny tiled SVG and the large systems diagram is inline vector geometry.
 - Content is server-rendered static HTML. HTMX swaps only the page shell while

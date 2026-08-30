@@ -5,7 +5,7 @@
     class="page-shell"
     data-page-kind="{{ page.kind }}"
     data-page-route="{{ page.route }}"
-    data-page-title="{{ page.title }}{% if page.route != '/' %} — {{ site.name }}{% endif %}"
+    data-page-title="{{ page.title }}{% if page.kind != 'home' %} — {{ site.name }}{% endif %}"
     data-page-description="{{ page.description }}"
     data-page-canonical="{{ canonical }}"
   >

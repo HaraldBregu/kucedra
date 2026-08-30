@@ -28,15 +28,15 @@
             <div class="research-area-body">
               <p class="area-description">{{ area.description }}</p>
               <div class="technical-note">
-                <p class="eyebrow">Technical note</p>
+                <p class="eyebrow">{{ ui.research.technical_note }}</p>
                 <p>{{ area.note }}</p>
               </div>
               <dl class="research-facts">
-                <div><dt>Experiment</dt><dd>{{ area.experiment }}</dd></div>
-                <div><dt>State</dt><dd>{{ area.maturity }}</dd></div>
+                <div><dt>{{ ui.research.experiment }}</dt><dd>{{ area.experiment }}</dd></div>
+                <div><dt>{{ ui.research.state }}</dt><dd>{{ area.maturity }}</dd></div>
               </dl>
               <div class="related-work">
-                <p class="eyebrow">Related record{% if area.related|length > 1 %}s{% endif %}</p>
+                <p class="eyebrow">{% if area.related|length > 1 %}{{ ui.research.related_records }}{% else %}{{ ui.research.related_record }}{% endif %}</p>
                 {% for item in area.related %}
                   <a class="text-link" href="{{ url_for(item.path) }}">{{ item.title }} <span aria-hidden="true">→</span></a>
                 {% endfor %}

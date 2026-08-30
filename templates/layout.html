@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="dark light">
     <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
     <meta name="theme-color" content="#e9e9e9" media="(prefers-color-scheme: light)">
-    <title>{{ page.title }}{% if page.route != '/' %} — {{ site.name }}{% endif %}</title>
+    <title>{{ page.title }}{% if page.kind != 'home' %} — {{ site.name }}{% endif %}</title>
     <meta name="description" content="{{ page.description }}">
     <link rel="canonical" href="{{ canonical }}">
     <meta property="og:type" content="{% if page.kind == 'article' %}article{% else %}website{% endif %}">
@@ -22,31 +22,51 @@
     <meta name="twitter:title" content="{{ page.title }}">
     <meta name="twitter:description" content="{{ page.description }}">
     <meta name="twitter:image" content="{{ absolute_url('/static/images/og-kucedra.png') }}">
+    {% for language in language_options %}
+    <link rel="alternate" hreflang="{{ language.code }}" href="{{ language.absolute_href }}">
+    {% endfor %}
     <link rel="icon" href="{{ url_for('/static/images/favicon.svg') }}" type="image/svg+xml">
     <link rel="stylesheet" href="{{ url_for('/static/css/styles.css') }}">
     <link rel="stylesheet" href="{{ url_for('/static/css/prose.css') }}">
-    <script>document.documentElement.classList.replace('no-js','js');try{document.documentElement.dataset.theme=localStorage.getItem('kucedra-theme')||'auto'}catch(e){}</script>
+    {% if page.kind == 'home' %}
+    <link rel="modulepreload" href="{{ url_for('/static/js/main.js') }}">
+    <link rel="preload" href="{{ url_for('/static/shaders/night-water.vert.glsl') }}" as="fetch" crossorigin>
+    <link rel="preload" href="{{ url_for('/static/shaders/night-water.frag.glsl') }}" as="fetch" crossorigin>
+    <link rel="preload" href="{{ url_for('/static/images/sea-hydra.png') }}" as="image">
+    {% endif %}
+    <script>document.documentElement.classList.replace('no-js','js');if('WebGLRenderingContext'in window)document.documentElement.classList.add('webgl-capable');try{document.documentElement.dataset.theme=localStorage.getItem('kucedra-theme')||'auto'}catch(e){}</script>
     <script type="application/ld+json">{{ structured_data|safe }}</script>
   </head>
   <body hx-boost="true" hx-target="#page-shell" hx-select="#page-shell" hx-swap="outerHTML transition:true">
-    <a class="skip-link" href="#page-content">Skip to content</a>
-    {% if page.route != '/' %}
-    <header class="site-header" aria-label="Primary">
-      <a class="brand-mark" href="{{ url_for('/') }}" aria-label="Kucedra home" data-nav-link>
+    <a class="skip-link" href="#page-content">{{ ui.skip_to_content }}</a>
+    {% if page.kind != 'home' %}
+    <header class="site-header" aria-label="{{ ui.primary }}">
+      <a class="brand-mark" href="{{ localized_url_for('/') }}" aria-label="{{ ui.home_label }}" data-nav-link>
         <svg aria-hidden="true" viewBox="0 0 17 17" width="17" height="17">
           <circle cx="8.5" cy="8.5" r="6.75"></circle>
           <path d="M1.75 8.5h13.5M8.5 1.75c2.15 1.72 3.25 3.97 3.25 6.75S10.65 13.53 8.5 15.25C6.35 13.53 5.25 11.28 5.25 8.5S6.35 3.47 8.5 1.75Z"></path>
         </svg>
       </a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
-        <span>Index</span><span class="nav-toggle-mark" aria-hidden="true"></span>
+        <span>{{ ui.index }}</span><span class="nav-toggle-mark" aria-hidden="true"></span>
       </button>
-      <nav id="primary-nav" class="primary-nav" aria-label="Main navigation">
+      <nav id="primary-nav" class="primary-nav" aria-label="{{ ui.main_navigation }}">
         {% for item in site.navigation %}
           <a href="{{ url_for(item.path) }}"{% if page.route == item.path %} aria-current="page"{% endif %} data-nav-link>{{ item.label }}</a>
         {% endfor %}
-        <button class="theme-toggle" type="button" aria-label="Change color theme" title="Color theme: automatic">
-          <span aria-hidden="true">◐</span><span class="theme-label">Auto</span>
+        <button
+          class="theme-toggle"
+          type="button"
+          aria-label="{{ ui.theme_change }}"
+          title="{{ ui.theme_title }} {{ ui.theme_automatic }}"
+          data-theme-current-label="{{ ui.theme_current }}"
+          data-theme-title-label="{{ ui.theme_title }}"
+          data-theme-auto-label="{{ ui.theme_auto }}"
+          data-theme-automatic-label="{{ ui.theme_automatic }}"
+          data-theme-dark-label="{{ ui.theme_dark }}"
+          data-theme-light-label="{{ ui.theme_light }}"
+        >
+          <span aria-hidden="true">◐</span><span class="theme-label">{{ ui.theme_auto }}</span>
         </button>
       </nav>
     </header>
