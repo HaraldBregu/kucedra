@@ -54,6 +54,11 @@ test("each document has semantic and SEO basics", async () => {
     assert.equal(count(source, /<title\b/gi), 1, `${document}: title count`);
     assert.equal(count(source, /<meta\b[^>]*name=["']description["'][^>]*content=["'][^"']+["']/gi), 1, `${document}: description`);
     assert.equal(count(source, /<link\b[^>]*rel=["']canonical["'][^>]*href=["'][^"']+["']/gi), 1, `${document}: canonical`);
+    assert.equal(
+      count(source, /<link\b[^>]*rel=["']icon["'][^>]*href=["'][^"']*static\/images\/favicon\.svg["'][^>]*>/gi),
+      1,
+      `${document}: favicon`,
+    );
     assert.equal(count(source, /\bid=["']page-shell["']/gi), 1, `${document}: page shell`);
     const ids = [...source.matchAll(/\bid\s*=\s*(["'])(.*?)\1/gi)].map((match) => match[2]);
     assert.equal(ids.length, new Set(ids).size, `${document}: duplicate ids`);
@@ -65,14 +70,41 @@ test("homepage is a single Kucedra hero", async () => {
   assert.equal(count(source, /<section\b/gi), 1, "homepage section count");
   assert.match(source, /<section\b[^>]*class=["'][^"']*home-hero/gi);
   assert.match(source, /Kucedra/i);
-  assert.match(source, /We build cool projects/i);
-  assert.match(source, /around AI\./i);
+  assert.match(source, /We turn ambitious AI ideas into/i);
+  assert.match(source, /useful experiments, products, and systems for the real world\./i);
+  assert.doesNotMatch(source, /Independent systems \/ difficult environments/i);
+  assert.doesNotMatch(source, /Kucedra turns ambitious AI ideas into useful experiments/i);
+  assert.doesNotMatch(source, /class=["'][^"']*\bhero-(?:kicker|description)\b/i);
   assert.match(source, /environment-creature/);
   assert.match(source, /sea-hydra\.png/);
   assert.match(source, /data-creature-texture/);
   assert.doesNotMatch(source, /Asteron/i);
-  assert.doesNotMatch(source, /<footer\b/i);
-  assert.doesNotMatch(source, /<nav\b/i);
+  assert.match(source, /<footer\b[^>]*class=["'][^"']*\bhome-footer\b/i);
+  assert.match(source, /\bdata-theme-selector\b/);
+  assert.match(source, /class=["'][^"']*\blanguage-selector\b/i);
+  assert.match(source, /<nav\b[^>]*id=["']primary-nav["']/i);
+  assert.doesNotMatch(source, /NIGHT SEA|CINEMATIC|SWELL \/ 02 M/i);
+});
+
+test("footers keep copyright on the left without duplicating it", async () => {
+  for (const relative of ["index.html", "company/index.html", "it/index.html", "it/company/index.html"]) {
+    const source = await fs.readFile(path.join(DIST, relative), "utf8");
+    const footer = source.match(/<footer\b[^>]*class=["'][^"']*(?:\bhome-footer\b|\bsite-footer\b)[^"']*["'][^>]*>([\s\S]*?)<\/footer>/i);
+    assert.ok(footer, `${relative}: footer`);
+    assert.equal(count(footer[1], /class=["'][^"']*\bfooter-copyright\b/gi), 1, `${relative}: copyright count`);
+    assert.match(footer[1], /class=["'][^"']*\bfooter-copyright\b[^"']*["'][^>]*>\s*© \d{4} Kucedra Inc\.\s*</i, `${relative}: copyright copy`);
+    assert.ok(
+      footer[1].indexOf("footer-copyright") < footer[1].indexOf("footer-preferences"),
+      `${relative}: copyright precedes right-side preferences`,
+    );
+  }
+});
+
+test("footer spans the same full-width inset as the navigation", async () => {
+  const styles = await fs.readFile(path.join(DIST, "static", "css", "styles.css"), "utf8");
+  assert.match(styles, /\.site-header\s*\{[^}]*padding-inline:\s*var\(--side\)/s, "navigation inset");
+  assert.match(styles, /\.site-footer\s*\{[^}]*width:\s*calc\(100% - \(2 \* var\(--side\)\)\)/s, "interior footer width");
+  assert.match(styles, /\.home-footer\s*\{[^}]*width:\s*calc\(100% - \(2 \* var\(--side\)\)\)/s, "home footer width");
 });
 
 test("homepage uses the ported WebGL ocean and external GLSL shaders", async () => {
@@ -115,28 +147,172 @@ test("homepage uses the ported WebGL ocean and external GLSL shaders", async () 
   assert.match(fragmentShader, /float\s+raymarchwater\s*\(/);
   assert.match(fragmentShader, /float\s+getwaves_base\s*\(/);
   assert.match(fragmentShader, /vec4\s+applyFilmGrain\s*\(/);
+  assert.match(fragmentShader, /float\s+gaussian\s*\(/);
+  assert.match(fragmentShader, /float\s+variance\s*=\s*mix\(0\.75,\s*0\.6,\s*u_night\)/);
+  assert.match(fragmentShader, /float\s+grainIntensity\s*=\s*mix\(0\.4,\s*0\.065,\s*u_night\)/);
   assert.match(fragmentShader, /vec3\s+getNightSky\s*\(/);
   assert.match(fragmentShader, /vec3\s+getDaySky\s*\(/);
   assert.match(fragmentShader, /gl_FragColor\s*=/);
 
   assert.doesNotMatch(styles, /@keyframes\s+hydra-swell/);
   assert.doesNotMatch(styles, /animation:\s*hydra-swell/);
+  assert.match(styles, /\.hero-copy\s*\{[^}]*align-items:\s*center;[^}]*justify-content:\s*center;/s, "centered hero container");
+  assert.match(styles, /\.hero-copy h1\s*\{[^}]*text-align:\s*center;/s, "centered hero title");
   assert.match(styles, /html\.webgl-capable\s+:is\([\s\S]*?\.environment-creature[\s\S]*?visibility:\s*hidden/);
   assert.doesNotMatch(styles, /\.night-water-canvas\s*\{[^}]*transition:\s*opacity/s);
 });
 
-test("top branding is a compact icon without a visible name", async () => {
+test("top branding is a prominent icon without a visible name", async () => {
   for (const relative of ["index.html", "research/index.html"]) {
     const source = await fs.readFile(path.join(DIST, relative), "utf8");
     const mark = source.match(/<a\b[^>]*class=["'][^"']*\bbrand-mark\b[^"']*["'][^>]*>([\s\S]*?)<\/a>/i);
     assert.ok(mark, `${relative}: brand mark`);
-    assert.match(mark[1], /<svg\b/i, `${relative}: vector logo`);
+    assert.match(mark[1], /<img\b[^>]*src=["'][^"']*static\/images\/kucedra-mark\.svg["'][^>]*alt=["']["']/i, `${relative}: vector logo`);
     assert.equal(mark[1].replace(/<[^>]+>/g, "").trim(), "", `${relative}: visible brand name`);
+  }
+});
+
+test("Kucedra navbar mark and favicon use separate SVG assets", async () => {
+  const source = await fs.readFile(path.join(DIST, "index.html"), "utf8");
+  assert.match(source, /<link\b[^>]*rel=["']icon["'][^>]*href=["'][^"']*static\/images\/favicon\.svg["']/i);
+  assert.equal(count(source, /static\/images\/kucedra-mark\.svg/g), 1, "homepage navbar mark");
+  assert.equal(count(source, /static\/images\/favicon\.svg/g), 1, "homepage favicon");
+  await assert.doesNotReject(fs.access(path.join(DIST, "static", "images", "kucedra-mark.svg")));
+  await assert.doesNotReject(fs.access(path.join(DIST, "static", "images", "favicon.svg")));
+});
+
+test("every page has a logo-left, menu-right navigation header", async () => {
+  for (const relative of ["index.html", "research/index.html", "it/index.html"]) {
+    const source = await fs.readFile(path.join(DIST, relative), "utf8");
+    const header = source.match(/<header\b[^>]*class=["'][^"']*\bsite-header\b[^"']*["'][^>]*>([\s\S]*?)<\/header>/i);
+    assert.ok(header, `${relative}: site header`);
+    assert.match(header[1], /class=["'][^"']*\bbrand-mark\b/i, `${relative}: left logo`);
+    assert.match(
+      header[1],
+      /<button\b[^>]*class=["'][^"']*\bnav-toggle\b[^"']*["'][^>]*aria-expanded=["']false["'][^>]*aria-controls=["']primary-nav["']/i,
+      `${relative}: menu button`,
+    );
+    const nav = header[1].match(/<nav\b[^>]*id=["']primary-nav["'][^>]*>([\s\S]*?)<\/nav>/i);
+    assert.ok(nav, `${relative}: menu panel`);
+    assert.equal(count(nav[1], /<a\b/gi), 4, `${relative}: menu item count`);
+  }
+
+  const navigation = await fs.readFile(path.join(DIST, "static", "js", "navigation.js"), "utf8");
+  const styles = await fs.readFile(path.join(DIST, "static", "css", "styles.css"), "utf8");
+  assert.match(navigation, /navigation\.classList\.add\("is-open"\)/);
+  assert.match(navigation, /setAttribute\("inert", ""\)/);
+  assert.match(navigation, /event\.key === "Escape"/);
+  assert.match(styles, /\.brand-mark img\s*\{[^}]*width:\s*clamp\(3rem,/s, "large navigation logo");
+
+  const makeElement = () => {
+    const attributes = new Map();
+    const classes = new Set();
+    const listeners = new Map();
+    return {
+      dataset: {},
+      focused: false,
+      classList: {
+        add: (...names) => names.forEach((name) => classes.add(name)),
+        remove: (...names) => names.forEach((name) => classes.delete(name)),
+        contains: (name) => classes.has(name),
+      },
+      addEventListener: (type, listener) => listeners.set(type, listener),
+      dispatch: (type, event = {}) => listeners.get(type)?.(event),
+      focus() { this.focused = true; },
+      getAttribute: (name) => attributes.get(name) ?? null,
+      setAttribute: (name, value) => attributes.set(name, String(value)),
+      removeAttribute: (name) => attributes.delete(name),
+      hasAttribute: (name) => attributes.has(name),
+      matches: () => false,
+      querySelector: () => null,
+      querySelectorAll: () => [],
+    };
+  };
+
+  const toggle = makeElement();
+  const menu = makeElement();
+  const menuLink = makeElement();
+  const shell = makeElement();
+  const skipLink = makeElement();
+  const body = makeElement();
+  const documentElement = makeElement();
+  const windowListeners = new Map();
+  toggle.setAttribute("aria-expanded", "false");
+  toggle.dataset.menuOpenLabel = "Open menu";
+  toggle.dataset.menuCloseLabel = "Close menu";
+  menuLink.href = "https://kucedra.systems/research/";
+  menu.querySelector = (selector) => selector === "a" ? menuLink : null;
+  shell.dataset.pageTitle = "Research — Kucedra";
+  shell.dataset.pageDescription = "Research";
+  shell.dataset.pageCanonical = "https://kucedra.systems/research/";
+  shell.dataset.pageKind = "page";
+  documentElement.dataset.theme = "auto";
+  documentElement.lang = "en";
+
+  const previousGlobals = {
+    document: globalThis.document,
+    history: globalThis.history,
+    window: globalThis.window,
+  };
+  globalThis.history = {};
+  globalThis.window = {
+    addEventListener: (type, listener) => windowListeners.set(type, listener),
+    location: {
+      hash: "",
+      href: "https://kucedra.systems/research/",
+      pathname: "/research/",
+    },
+    localStorage: { getItem: () => null, setItem: () => {} },
+    matchMedia: () => ({ matches: true }),
+    requestAnimationFrame: (callback) => callback(),
+    scrollTo: () => {},
+    sessionStorage: { getItem: () => null, setItem: () => {} },
+  };
+  globalThis.document = {
+    body,
+    documentElement,
+    title: "",
+    querySelector: (selector) => ({
+      ".nav-toggle": toggle,
+      ".primary-nav": menu,
+      "#page-shell": shell,
+      ".skip-link": skipLink,
+    })[selector] ?? null,
+    querySelectorAll: (selector) => selector === ".primary-nav a" ? [menuLink] : [],
+  };
+
+  try {
+    const moduleUrl = new URL("../static/js/navigation.js", import.meta.url);
+    moduleUrl.searchParams.set("interaction-test", String(Date.now()));
+    const { mountNavigation } = await import(moduleUrl.href);
+    mountNavigation();
+    toggle.dispatch("click");
+    assert.equal(toggle.getAttribute("aria-expanded"), "true");
+    assert.equal(toggle.getAttribute("aria-label"), "Close menu");
+    assert.ok(menu.classList.contains("is-open"));
+    assert.ok(body.classList.contains("nav-open"));
+    assert.ok(shell.hasAttribute("inert"));
+    assert.ok(skipLink.hasAttribute("inert"));
+    assert.ok(menuLink.focused);
+
+    windowListeners.get("keydown")?.({ key: "Escape" });
+    assert.equal(toggle.getAttribute("aria-expanded"), "false");
+    assert.equal(toggle.getAttribute("aria-label"), "Open menu");
+    assert.ok(!menu.classList.contains("is-open"));
+    assert.ok(!body.classList.contains("nav-open"));
+    assert.ok(!shell.hasAttribute("inert"));
+    assert.ok(!skipLink.hasAttribute("inert"));
+    assert.ok(toggle.focused);
+  } finally {
+    globalThis.document = previousGlobals.document;
+    globalThis.history = previousGlobals.history;
+    globalThis.window = previousGlobals.window;
   }
 });
 
 test("footer language selector switches to the equivalent English or Italian page", async () => {
   const pairs = [
+    ["index.html", "it/index.html"],
     ["company/index.html", "it/company/index.html"],
     ["contact/index.html", "it/contact/index.html"],
     ["journal/index.html", "it/journal/index.html"],
@@ -165,6 +341,9 @@ test("footer language selector switches to the equivalent English or Italian pag
       assert.match(source, new RegExp(`<html\\s+lang=["']${language}["']`), `${relative}: document language`);
       const selector = source.match(/<details\b[^>]*class=["'][^"']*\blanguage-selector\b[^"']*["'][^>]*>([\s\S]*?)<\/details>/i);
       assert.ok(selector, `${relative}: language selector`);
+      const summary = selector[1].match(/<summary\b[^>]*>([\s\S]*?)<\/summary>/i);
+      assert.ok(summary, `${relative}: language summary`);
+      assert.equal(summary[1].replace(/<[^>]+>/g, "").trim(), language.toUpperCase(), `${relative}: current language only`);
       const links = [...selector[1].matchAll(/<a\b([^>]*)>/gi)].map((match) => attributes(match[1]));
       assert.equal(links.length, 2, `${relative}: language option count`);
       assert.deepEqual(links.map((link) => link.hreflang), ["en", "it"], `${relative}: language codes`);
@@ -175,6 +354,39 @@ test("footer language selector switches to the equivalent English or Italian pag
       assert.ok(links.some((link) => link.href === italianHref), `${relative}: equivalent Italian route`);
     }
   }
+});
+
+test("footer theme selector exposes and synchronizes all persistent theme choices", async () => {
+  const documents = [
+    { relative: "index.html", labels: ["Auto", "Dark", "Light"] },
+    { relative: "it/index.html", labels: ["Auto", "Scuro", "Chiaro"] },
+    { relative: "company/index.html", labels: ["Auto", "Dark", "Light"] },
+    { relative: "it/company/index.html", labels: ["Auto", "Scuro", "Chiaro"] },
+  ];
+
+  for (const { relative, labels } of documents) {
+    const source = await fs.readFile(path.join(DIST, relative), "utf8");
+    const selector = source.match(/<details\b(?=[^>]*\bdata-theme-selector\b)[^>]*>([\s\S]*?)<\/details>/i);
+    assert.ok(selector, `${relative}: theme selector`);
+    const summary = selector[1].match(/<summary\b[^>]*>([\s\S]*?)<\/summary>/i);
+    assert.ok(summary, `${relative}: theme summary`);
+    assert.equal(summary[1].replace(/<[^>]+>/g, "").trim(), labels[0], `${relative}: current theme only`);
+    const options = [...selector[1].matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/gi)]
+      .map((match) => ({ values: attributes(match[1]), label: match[2].replace(/<[^>]+>/g, "").trim() }));
+    assert.deepEqual(options.map((option) => option.values["data-theme-option"]), ["auto", "dark", "light"]);
+    assert.deepEqual(options.map((option) => option.label), labels);
+    assert.deepEqual(options.map((option) => option.values["aria-pressed"]), ["true", "false", "false"]);
+  }
+
+  const [navigation, main] = await Promise.all([
+    fs.readFile(path.join(DIST, "static", "js", "navigation.js"), "utf8"),
+    fs.readFile(path.join(DIST, "static", "js", "main.js"), "utf8"),
+  ]);
+  assert.match(navigation, /\.theme-toggle, \[data-theme-selector\]/);
+  assert.match(navigation, /localStorage\.setItem\("kucedra-theme", theme\)/);
+  assert.match(navigation, /option\.dataset\.themeOption/);
+  assert.match(navigation, /selector\.open = false/);
+  assert.match(main, /function mountPage\(\)\s*\{\s*mountNavigation\(\)/);
 });
 
 test("contact form controls are labelled", async () => {
@@ -192,7 +404,14 @@ test("contact form controls are labelled", async () => {
 });
 
 test("generated support files exist", async () => {
-  for (const relative of ["sitemap.xml", "robots.txt", "static/images/og-kucedra.png", ".nojekyll"]) {
+  for (const relative of [
+    "sitemap.xml",
+    "robots.txt",
+    "static/images/favicon.svg",
+    "static/images/kucedra-mark.svg",
+    "static/images/og-kucedra.png",
+    ".nojekyll",
+  ]) {
     await assert.doesNotReject(fs.access(path.join(DIST, relative)));
   }
 });

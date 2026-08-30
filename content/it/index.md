@@ -6,9 +6,6 @@ template: pages/home.html
 language: it
 translation_key: /
 path: /it/
-hero_label: Torino / Helsinki / Mojave
-hero_kicker: Sistemi indipendenti / ambienti difficili
-hero_line_one: Realizziamo progetti interessanti
-hero_line_two: attorno all'IA.
-hero_description: Kucedra trasforma idee ambiziose sull'IA in esperimenti, prodotti e sistemi utili, costruiti per il mondo reale.
+hero_line_one: Trasformiamo idee ambiziose sull'IA in
+hero_line_two: esperimenti, prodotti e sistemi utili per il mondo reale.
 ---

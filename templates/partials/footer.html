@@ -1,32 +1,16 @@
 <footer class="site-footer shell">
-  <div>
+  <div class="footer-branding">
     <a class="wordmark wordmark--footer" href="{{ localized_url_for('/') }}" aria-label="{{ ui.home_label }}" data-nav-link>KUCEDRA</a>
-    <p>{{ site.tagline }}</p>
+    <p class="footer-tagline">{{ site.tagline }}</p>
+    <p class="footer-copyright">© {{ build_year }} {{ site.legal_name }}</p>
   </div>
   <div class="footer-meta">
-    <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>
-    <span>© {{ build_year }} {{ site.legal_name }}</span>
-    <a href="#page-content">{{ ui.return_to_top }} ↑</a>
-    <details class="language-selector">
-      <summary aria-label="{{ ui.change_language }}: {{ site.language|upper }}">
-        <span>{{ ui.language }}</span>
-        <span class="language-selector-current">{{ site.language|upper }}</span>
-        <span class="language-selector-mark" aria-hidden="true"></span>
-      </summary>
-      <div class="language-options">
-        {% for language in language_options %}
-          <a
-            href="{{ language.href }}"
-            lang="{{ language.code }}"
-            hreflang="{{ language.code }}"
-            hx-boost="false"
-            {% if language.current %}aria-current="page"{% endif %}
-          >
-            <span>{{ language.label }}</span>
-            <span>{{ language.code|upper }}</span>
-          </a>
-        {% endfor %}
-      </div>
-    </details>
+    <div class="footer-links">
+      <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>
+      <a href="#page-content">{{ ui.return_to_top }} ↑</a>
+    </div>
+    <div class="footer-preferences">
+      {% include "partials/footer-preferences.html" %}
+    </div>
   </div>
 </footer>

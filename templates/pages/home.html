@@ -4,7 +4,7 @@
     id="page-shell"
     class="page-shell page-shell--home"
     data-page-kind="home"
-    data-page-route="/"
+    data-page-route="{{ page.route }}"
     data-page-title="{{ page.title }}"
     data-page-description="{{ page.description }}"
     data-page-canonical="{{ canonical }}"
@@ -32,26 +32,18 @@
         ></canvas>
         <div class="environment-vignette"></div>
       </div>
-      <div class="hero-header shell">
-        <a class="brand-mark" href="{{ localized_url_for('/') }}" aria-label="{{ ui.home_label }}">
-          <svg aria-hidden="true" viewBox="0 0 17 17" width="17" height="17">
-            <circle cx="8.5" cy="8.5" r="6.75"></circle>
-            <path d="M1.75 8.5h13.5M8.5 1.75c2.15 1.72 3.25 3.97 3.25 6.75S10.65 13.53 8.5 15.25C6.35 13.53 5.25 11.28 5.25 8.5S6.35 3.47 8.5 1.75Z"></path>
-          </svg>
-        </a>
-        <p>{{ page.hero_label }}</p>
-      </div>
       <div class="hero-copy shell">
-        <p class="eyebrow hero-kicker" data-reveal>{{ page.hero_kicker }}</p>
         <h1 id="hero-title" data-reveal>
           <span>{{ page.hero_line_one }}</span>
           <em>{{ page.hero_line_two }}</em>
         </h1>
-        <p class="hero-description" data-reveal>{{ page.hero_description }}</p>
       </div>
-      <p class="scene-readout" aria-hidden="true">
-        <span>{{ ui.home.night_sea }} / 42.72 N</span><span data-quality-readout>{{ ui.home.adaptive }}</span><span>{{ ui.home.swell }} / 02 M</span>
-      </p>
+      <footer class="home-footer shell">
+        <p class="footer-copyright">© {{ build_year }} {{ site.legal_name }}</p>
+        <div class="footer-preferences footer-preferences--home">
+          {% include "partials/footer-preferences.html" %}
+        </div>
+      </footer>
     </section>
   </main>
 {% endblock %}

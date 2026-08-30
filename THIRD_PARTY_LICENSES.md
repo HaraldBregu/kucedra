@@ -30,8 +30,8 @@ Source: <https://github.com/bigskysoftware/htmx/tree/v2.0.7>
 ## Ocean Weaves shader
 
 The WebGL ocean shader in `static/shaders/night-water.frag.glsl` is adapted
-from Ocean Weaves by afl_ext (2017–2024), as incorporated by the local
-Earendil website reference, and is distributed under the MIT License.
+from Ocean Weaves by afl_ext (2017–2024) and is distributed under the MIT
+License.
 
 Copyright © 2017–2024 afl_ext
 

@@ -25,7 +25,7 @@
     {% for language in language_options %}
     <link rel="alternate" hreflang="{{ language.code }}" href="{{ language.absolute_href }}">
     {% endfor %}
-    <link rel="icon" href="{{ url_for('/static/images/favicon.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ url_for('/static/images/favicon.svg') }}" type="image/svg+xml" sizes="any">
     <link rel="stylesheet" href="{{ url_for('/static/css/styles.css') }}">
     <link rel="stylesheet" href="{{ url_for('/static/css/prose.css') }}">
     {% if page.kind == 'home' %}
@@ -39,38 +39,48 @@
   </head>
   <body hx-boost="true" hx-target="#page-shell" hx-select="#page-shell" hx-swap="outerHTML transition:true">
     <a class="skip-link" href="#page-content">{{ ui.skip_to_content }}</a>
-    {% if page.kind != 'home' %}
     <header class="site-header" aria-label="{{ ui.primary }}">
       <a class="brand-mark" href="{{ localized_url_for('/') }}" aria-label="{{ ui.home_label }}" data-nav-link>
-        <svg aria-hidden="true" viewBox="0 0 17 17" width="17" height="17">
-          <circle cx="8.5" cy="8.5" r="6.75"></circle>
-          <path d="M1.75 8.5h13.5M8.5 1.75c2.15 1.72 3.25 3.97 3.25 6.75S10.65 13.53 8.5 15.25C6.35 13.53 5.25 11.28 5.25 8.5S6.35 3.47 8.5 1.75Z"></path>
-        </svg>
+        <img src="{{ url_for('/static/images/kucedra-mark.svg') }}" alt="" width="56" height="53">
       </a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
-        <span>{{ ui.index }}</span><span class="nav-toggle-mark" aria-hidden="true"></span>
+      <button
+        class="nav-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="primary-nav"
+        aria-label="{{ ui.menu_open }}"
+        data-menu-open-label="{{ ui.menu_open }}"
+        data-menu-close-label="{{ ui.menu_close }}"
+      >
+        <span>{{ ui.menu }}</span><span class="nav-toggle-mark" aria-hidden="true"></span>
       </button>
       <nav id="primary-nav" class="primary-nav" aria-label="{{ ui.main_navigation }}">
-        {% for item in site.navigation %}
-          <a href="{{ url_for(item.path) }}"{% if page.route == item.path %} aria-current="page"{% endif %} data-nav-link>{{ item.label }}</a>
-        {% endfor %}
-        <button
-          class="theme-toggle"
-          type="button"
-          aria-label="{{ ui.theme_change }}"
-          title="{{ ui.theme_title }} {{ ui.theme_automatic }}"
-          data-theme-current-label="{{ ui.theme_current }}"
-          data-theme-title-label="{{ ui.theme_title }}"
-          data-theme-auto-label="{{ ui.theme_auto }}"
-          data-theme-automatic-label="{{ ui.theme_automatic }}"
-          data-theme-dark-label="{{ ui.theme_dark }}"
-          data-theme-light-label="{{ ui.theme_light }}"
-        >
-          <span aria-hidden="true">◐</span><span class="theme-label">{{ ui.theme_auto }}</span>
-        </button>
+        <div class="primary-nav-inner shell">
+          <p class="primary-nav-label">{{ ui.main_navigation }}</p>
+          <div class="primary-nav-links">
+            {% for item in site.navigation %}
+              <a href="{{ url_for(item.path) }}"{% if page.route == item.path %} aria-current="page"{% endif %} data-nav-link>{{ item.label }}</a>
+            {% endfor %}
+          </div>
+          <div class="primary-nav-utility">
+            <button
+              class="theme-toggle"
+              type="button"
+              aria-label="{{ ui.theme_change }}"
+              title="{{ ui.theme_title }} {{ ui.theme_automatic }}"
+              data-theme-current-label="{{ ui.theme_current }}"
+              data-theme-title-label="{{ ui.theme_title }}"
+              data-theme-auto-label="{{ ui.theme_auto }}"
+              data-theme-automatic-label="{{ ui.theme_automatic }}"
+              data-theme-dark-label="{{ ui.theme_dark }}"
+              data-theme-light-label="{{ ui.theme_light }}"
+            >
+              <span aria-hidden="true">◐</span><span class="theme-label">{{ ui.theme_auto }}</span>
+            </button>
+          </div>
+        </div>
       </nav>
     </header>
-    {% endif %}
 
     {% block page %}{% endblock %}
 

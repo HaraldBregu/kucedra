@@ -5,12 +5,12 @@ import { mountNightWater } from "./night-water.js";
 document.documentElement.classList.add("has-reveals");
 
 function mountPage() {
+  mountNavigation();
   mountReveals();
   mountContactForm();
   mountNightWater();
 }
 
-mountNavigation();
 mountPage();
 
 document.addEventListener("kucedra:page-ready", mountPage);

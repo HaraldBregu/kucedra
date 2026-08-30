@@ -95,8 +95,8 @@ navigation and interface copy for both locales lives in `config/site.yaml`.
 
 ## Shader architecture
 
-The homepage renders a full-screen native WebGL ocean adapted from the Earendil
-background renderer. Its fragment shader ray-marches a woven wave field, derives
+The homepage renders a full-screen native WebGL ocean. Its fragment shader
+ray-marches a woven wave field, derives
 surface normals for reflected day/night skies, adds distance fog and film grain,
 and projects click-created ripples into water-space coordinates. A three-headed
 engraved sea hydra remains Kucedra-specific: it is uploaded as a WebGL texture and

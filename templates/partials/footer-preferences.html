@@ -1,0 +1,39 @@
+<details
+  class="footer-selector theme-selector"
+  data-theme-selector
+  data-theme-current-label="{{ ui.theme_current }}"
+  data-theme-auto-label="{{ ui.theme_auto }}"
+  data-theme-dark-label="{{ ui.theme_dark }}"
+  data-theme-light-label="{{ ui.theme_light }}"
+  name="footer-preferences"
+>
+  <summary aria-label="{{ ui.theme_current }} {{ ui.theme_auto }}">
+    <span class="footer-selector-current" data-theme-current>{{ ui.theme_auto }}</span>
+    <span class="footer-selector-mark" aria-hidden="true"></span>
+  </summary>
+  <div class="footer-options theme-options">
+    <button type="button" data-theme-option="auto" aria-pressed="true">{{ ui.theme_auto }}</button>
+    <button type="button" data-theme-option="dark" aria-pressed="false">{{ ui.theme_dark }}</button>
+    <button type="button" data-theme-option="light" aria-pressed="false">{{ ui.theme_light }}</button>
+  </div>
+</details>
+<details class="footer-selector language-selector" name="footer-preferences">
+  <summary aria-label="{{ ui.change_language }}: {{ site.language|upper }}">
+    <span class="footer-selector-current">{{ site.language|upper }}</span>
+    <span class="footer-selector-mark" aria-hidden="true"></span>
+  </summary>
+  <div class="footer-options language-options">
+    {% for language in language_options %}
+      <a
+        href="{{ language.href }}"
+        lang="{{ language.code }}"
+        hreflang="{{ language.code }}"
+        hx-boost="false"
+        {% if language.current %}aria-current="page"{% endif %}
+      >
+        <span>{{ language.label }}</span>
+        <span>{{ language.code|upper }}</span>
+      </a>
+    {% endfor %}
+  </div>
+</details>

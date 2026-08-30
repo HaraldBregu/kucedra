@@ -53,16 +53,21 @@ function updateDocumentMetadata(shell) {
   });
 }
 
-function closeMobileNavigation() {
+function closeNavigation({ restoreFocus = false } = {}) {
   const toggle = document.querySelector(".nav-toggle");
   const navigation = document.querySelector(".primary-nav");
   if (!toggle || !navigation) return;
+  const wasOpen = toggle.getAttribute("aria-expanded") === "true";
   toggle.setAttribute("aria-expanded", "false");
+  toggle.setAttribute("aria-label", toggle.dataset.menuOpenLabel || "Open menu");
   navigation.classList.remove("is-open");
   document.body.classList.remove("nav-open");
+  document.querySelector("#page-shell")?.removeAttribute("inert");
+  document.querySelector(".skip-link")?.removeAttribute("inert");
+  if (restoreFocus && wasOpen) toggle.focus();
 }
 
-function setupMobileNavigation() {
+function setupNavigationMenu() {
   const toggle = document.querySelector(".nav-toggle");
   const navigation = document.querySelector(".primary-nav");
   if (!toggle || !navigation || toggle.dataset.bound) return;
@@ -70,13 +75,21 @@ function setupMobileNavigation() {
 
   toggle.addEventListener("click", () => {
     const open = toggle.getAttribute("aria-expanded") !== "true";
+    if (!open) {
+      closeNavigation();
+      return;
+    }
     toggle.setAttribute("aria-expanded", String(open));
-    navigation.classList.toggle("is-open", open);
-    document.body.classList.toggle("nav-open", open);
+    toggle.setAttribute("aria-label", toggle.dataset.menuCloseLabel || "Close menu");
+    navigation.classList.add("is-open");
+    document.body.classList.add("nav-open");
+    document.querySelector("#page-shell")?.setAttribute("inert", "");
+    document.querySelector(".skip-link")?.setAttribute("inert", "");
+    window.requestAnimationFrame(() => navigation.querySelector("a")?.focus());
   });
 
   navigation.addEventListener("click", (event) => {
-    if (event.target.closest("a")) closeMobileNavigation();
+    if (event.target.closest("a")) closeNavigation();
   });
 }
 
@@ -84,42 +97,95 @@ function currentTheme() {
   return document.documentElement.dataset.theme || "auto";
 }
 
-function updateThemeLabel() {
-  const theme = currentTheme();
-  const button = document.querySelector(".theme-toggle");
-  if (!button) return;
-  const labels = {
-    auto: button.dataset.themeAutoLabel || "Auto",
-    dark: button.dataset.themeDarkLabel || "Dark",
-    light: button.dataset.themeLightLabel || "Light",
+function themeLabels(control) {
+  return {
+    auto: control.dataset.themeAutoLabel || "Auto",
+    dark: control.dataset.themeDarkLabel || "Dark",
+    light: control.dataset.themeLightLabel || "Light",
   };
-  const titleValue = theme === "auto"
-    ? button.dataset.themeAutomaticLabel || "automatic"
-    : labels[theme].toLocaleLowerCase(document.documentElement.lang || undefined);
-  const label = button.querySelector(".theme-label");
-  if (label) label.textContent = labels[theme];
-  button.title = `${button.dataset.themeTitleLabel || "Color theme:"} ${titleValue}`;
-  button.setAttribute(
-    "aria-label",
-    `${button.dataset.themeCurrentLabel || "Change color theme. Current theme:"} ${labels[theme]}`,
-  );
+}
+
+function updateThemeControls() {
+  const theme = currentTheme();
+  document.querySelectorAll(".theme-toggle, [data-theme-selector]").forEach((control) => {
+    const labels = themeLabels(control);
+
+    if (control.matches(".theme-toggle")) {
+      const titleValue = theme === "auto"
+        ? control.dataset.themeAutomaticLabel || "automatic"
+        : labels[theme].toLocaleLowerCase(document.documentElement.lang || undefined);
+      const label = control.querySelector(".theme-label");
+      if (label) label.textContent = labels[theme];
+      control.title = `${control.dataset.themeTitleLabel || "Color theme:"} ${titleValue}`;
+      control.setAttribute(
+        "aria-label",
+        `${control.dataset.themeCurrentLabel || "Change color theme. Current theme:"} ${labels[theme]}`,
+      );
+      return;
+    }
+
+    const current = control.querySelector("[data-theme-current]");
+    const summary = control.querySelector("summary");
+    if (current) current.textContent = labels[theme];
+    if (summary) {
+      summary.setAttribute(
+        "aria-label",
+        `${control.dataset.themeCurrentLabel || "Change color theme. Current theme:"} ${labels[theme]}`,
+      );
+    }
+    control.querySelectorAll("[data-theme-option]").forEach((option) => {
+      option.setAttribute("aria-pressed", String(option.dataset.themeOption === theme));
+    });
+  });
+}
+
+function setTheme(theme) {
+  if (!themeOrder.includes(theme)) return;
+  document.documentElement.dataset.theme = theme;
+  try {
+    window.localStorage.setItem("kucedra-theme", theme);
+  } catch {
+    // Theme persistence is optional when storage is unavailable.
+  }
+  updateThemeControls();
 }
 
 function setupThemeToggle() {
-  const button = document.querySelector(".theme-toggle");
-  if (!button || button.dataset.bound) return;
-  button.dataset.bound = "true";
-  updateThemeLabel();
+  document.querySelectorAll(".theme-toggle").forEach((button) => {
+    if (button.dataset.bound) return;
+    button.dataset.bound = "true";
+    button.addEventListener("click", () => {
+      const next = themeOrder[(themeOrder.indexOf(currentTheme()) + 1) % themeOrder.length];
+      setTheme(next);
+    });
+  });
+  updateThemeControls();
+}
 
-  button.addEventListener("click", () => {
-    const next = themeOrder[(themeOrder.indexOf(currentTheme()) + 1) % themeOrder.length];
-    document.documentElement.dataset.theme = next;
-    try {
-      window.localStorage.setItem("kucedra-theme", next);
-    } catch {
-      // Theme persistence is optional when storage is unavailable.
-    }
-    updateThemeLabel();
+function setupThemeSelectors() {
+  document.querySelectorAll("[data-theme-selector]").forEach((selector) => {
+    if (selector.dataset.bound) return;
+    selector.dataset.bound = "true";
+    selector.addEventListener("click", (event) => {
+      const option = event.target.closest("[data-theme-option]");
+      if (!option) return;
+      setTheme(option.dataset.themeOption);
+      selector.open = false;
+    });
+  });
+  updateThemeControls();
+}
+
+function setupFooterSelectors() {
+  document.querySelectorAll(".footer-selector").forEach((selector) => {
+    if (selector.dataset.exclusiveBound) return;
+    selector.dataset.exclusiveBound = "true";
+    selector.addEventListener("toggle", () => {
+      if (!selector.open) return;
+      selector.closest(".footer-preferences")?.querySelectorAll(".footer-selector[open]").forEach((other) => {
+        if (other !== selector) other.open = false;
+      });
+    });
   });
 }
 
@@ -132,7 +198,7 @@ function settleNavigation(shell) {
   shell?.classList.remove("is-leaving");
   shell?.removeAttribute("aria-busy");
   updateDocumentMetadata(shell);
-  closeMobileNavigation();
+  closeNavigation();
 
   if (restoringHistory) {
     restoreScrollPosition();
@@ -156,7 +222,7 @@ function bindNavigationEvents() {
     restoringHistory = true;
   });
   window.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeMobileNavigation();
+    if (event.key === "Escape") closeNavigation({ restoreFocus: true });
   });
 
   document.body.addEventListener("htmx:beforeRequest", (event) => {
@@ -185,8 +251,10 @@ function bindNavigationEvents() {
 }
 
 export function mountNavigation() {
-  setupMobileNavigation();
+  setupNavigationMenu();
   setupThemeToggle();
+  setupThemeSelectors();
+  setupFooterSelectors();
   bindNavigationEvents();
   updateDocumentMetadata(document.querySelector("#page-shell"));
 }

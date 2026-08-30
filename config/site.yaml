@@ -1,5 +1,5 @@
 name: Kucedra
-legal_name: Kucedra
+legal_name: Kucedra Inc.
 tagline: Infrastructure for systems beyond immediate reach.
 description: Kucedra develops dependable computing, communications, and coordination infrastructure for autonomous machines operating in difficult environments.
 default_site_url: https://kucedra.systems
@@ -35,6 +35,9 @@ translations:
       primary: Primary
       home_label: Kucedra home
       index: Index
+      menu: Menu
+      menu_open: Open menu
+      menu_close: Close menu
       main_navigation: Main navigation
       theme_change: Change color theme
       theme_current: "Change color theme. Current theme:"
@@ -43,6 +46,8 @@ translations:
       theme_automatic: automatic
       theme_dark: Dark
       theme_light: Light
+      theme: Theme
+      preferences: Display preferences
       language: Language
       change_language: Change language
       return_to_top: Return to top
@@ -114,6 +119,9 @@ translations:
       primary: Principale
       home_label: Home di Kucedra
       index: Indice
+      menu: Menu
+      menu_open: Apri il menu
+      menu_close: Chiudi il menu
       main_navigation: Navigazione principale
       theme_change: Cambia il tema colore
       theme_current: "Cambia il tema colore. Tema attuale:"
@@ -122,6 +130,8 @@ translations:
       theme_automatic: automatico
       theme_dark: Scuro
       theme_light: Chiaro
+      theme: Tema
+      preferences: Preferenze di visualizzazione
       language: Lingua
       change_language: Cambia lingua
       return_to_top: Torna all'inizio

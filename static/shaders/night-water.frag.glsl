@@ -328,16 +328,22 @@ vec3 kucedraRamp(
   return mix(color, highlight, smoothstep(0.62, 1.0, luminance));
 }
 
+// Animated Gaussian film grain based on Martin Upitis's film-grain shader.
+float gaussian(float value, float mean, float deviation) {
+  return (1.0 / (deviation * sqrt(2.0 * 3.1415)))
+    * exp(-(((value - mean) * (value - mean)) / (2.0 * (deviation * deviation))));
+}
+
 vec4 applyFilmGrain(vec3 color, vec2 fragCoord) {
   float luminance = dot(color, vec3(0.299, 0.587, 0.114));
   vec2 uv = fragCoord * u_noiseScale / iResolution;
   float seed = dot(uv, vec2(12.9898, 78.233));
-  float grain = fract(sin(seed) * 43758.5453 + u_grainTime * 1.5) - 0.5;
-  luminance = clamp(
-    luminance + grain * mix(0.035, 0.018, u_night),
-    0.0,
-    1.0
-  );
+  float grain = fract(sin(seed) * 43758.5453 + u_grainTime * 1.5);
+  float variance = mix(0.75, 0.6, u_night);
+  grain = gaussian(grain, 0.0, variance * variance);
+  float grainIntensity = mix(0.4, 0.065, u_night);
+  luminance += grain * (1.0 - luminance) * grainIntensity;
+  luminance = clamp(luminance, 0.0, 1.0);
 
   vec3 dayColor = kucedraRamp(
     luminance,
